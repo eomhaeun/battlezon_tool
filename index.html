@@ -1,0 +1,837 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>중국 배틀존 MMR QA 검증</title>
+<style>
+:root {
+  color-scheme: light;
+  --paper: #f4f6f6;
+  --surface: #fff;
+  --raised: #f5f8f7;
+  --ink: #192522;
+  --body: #465650;
+  --muted: #53645d;
+  --line: #dce4e0;
+  --control: #909f98;
+  --accent: #09604a;
+  --good: #06533b;
+  --good-bg: #e2f3e9;
+  --bad: #982b2a;
+  --bad-bg: #fae9e7;
+  --pending: #76500c;
+  --numbers: 'Cascadia Mono', Consolas, monospace;
+  font: 15px/1.55 'Malgun Gothic', 'Apple SD Gothic Neo', system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--paper); color: var(--ink); }
+main { max-width: 1504px; margin: auto; padding: 32px 32px 64px; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: clamp(1.6rem, 4vw, 2.15rem); font-weight: 600; line-height: 1.28; }
+h2 { font-size: 1.25rem; font-weight: 600; line-height: 1.35; }
+h3 { font-size: 1.03rem; font-weight: 600; }
+p { color: var(--body); }
+p + p { margin-top: 8px; }
+a { color: var(--accent); text-underline-offset: 3px; }
+:where(a, button, input, select, summary, [tabindex]):focus-visible,
+input[type=file]:focus-visible + .file-label { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.masthead { padding: 0 0 24px; border-bottom: 1px solid var(--line); margin-bottom: 24px; }
+.masthead p { margin-top: 8px; }
+.setup-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; }
+section { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 24px; }
+.results-section, #matching-history { margin-top: 20px; }
+.panel-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 16px; margin-bottom: 16px; }
+.panel-head a { font-weight: 600; font-size: .87rem; }
+.supporting { font-size: .87rem; color: var(--muted); }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 12px 0; }
+button, .file-label, input[type=number], select {
+  min-height: 40px; border: 1px solid var(--control); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit;
+}
+button, .file-label { display: inline-flex; align-items: center; justify-content: center; padding: 8px 12px; font-size: .87rem; font-weight: 600; cursor: pointer; }
+button:not(:disabled):hover { background: var(--raised); }
+button:disabled { color: var(--muted); opacity: .62; cursor: default; }
+.file-label { background: var(--accent); border-color: var(--accent); color: #fff; padding-inline: 16px; }
+.file-label:hover { background: #084d3c; }
+input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+input[type=number] { width: 96px; padding: 8px; font-variant-numeric: tabular-nums; }
+select { padding: 8px 12px; }
+.drop { padding: 16px; border: 1px dashed var(--control); border-radius: 8px; background: var(--raised); }
+.drop.active { background: var(--good-bg); border-color: var(--accent); }
+.drop .toolbar { margin: 0; }
+#message { padding-top: 8px; border-top: 1px solid var(--line); font-size: .87rem; color: var(--muted); }
+#settings { margin-top: 0; }
+#settings label { flex-basis: 100%; font-size: .87rem; font-weight: 600; }
+#current-k { display: block; padding: 12px 0; margin: 12px 0; border-block: 1px solid var(--line); font-size: .93rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#issues { color: var(--bad); padding-inline-start: 24px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 1px; margin: 0 0 20px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--line); }
+.stats:empty { display: none; }
+.stat { min-height: 68px; padding: 12px; background: var(--raised); display: flex; flex-direction: column; font-size: .8rem; color: var(--muted); }
+.stat strong { font: 600 1.4rem/1.35 var(--numbers); color: var(--ink); }
+.stat[data-kind=good] strong { color: var(--good); }
+.stat[data-kind=bad] strong { color: var(--bad); }
+.stat[data-kind=pending] strong { color: var(--pending); }
+.rules { border-top: 1px solid var(--line); padding-top: 12px; }
+.rules p { margin-top: 8px; }
+#player-summary { margin: 20px 0 24px; }
+#player-summary p { margin-top: 4px; }
+.results-empty { padding: 20px; border-radius: 8px; background: var(--raised); }
+#results:not(:empty) + .results-empty { display: none; }
+.round { margin-top: 16px; padding: 16px; border: 1px solid var(--line); border-radius: 8px; scroll-margin-top: 16px; }
+.round:target { border-color: var(--accent); }
+.round > p { margin-top: 8px; font-size: .87rem; }
+.round-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; }
+.round-head > div { min-width: 0; }
+.round-head p { overflow-wrap: anywhere; margin-top: 4px; font-size: .8rem; color: var(--muted); }
+.status { font-weight: 600; }
+.good { color: var(--good); }
+.bad { color: var(--bad); }
+.pending { color: var(--pending); }
+.scroll { max-width: 100%; overflow: auto; margin-top: 12px; border: 1px solid var(--line); border-radius: 8px; }
+table { width: 100%; border-collapse: separate; border-spacing: 0; color: var(--ink); text-align: left; font-variant-numeric: tabular-nums; }
+th, td { padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; white-space: nowrap; }
+th { background: var(--raised); color: var(--body); font-size: .8rem; font-weight: 600; }
+td { font-size: .87rem; }
+td small, .history-table small { display: block; color: var(--muted); font-size: .8rem; font-weight: 400; }
+tbody tr:last-child > * { border-bottom: 0; }
+tbody tr:hover > * { background-color: var(--raised); }
+.sources { white-space: normal; overflow-wrap: anywhere; }
+.history-table th, .history-table td { border-inline-end: 1px solid var(--line); padding: 12px; }
+.history-table tr > :last-child { border-inline-end: 0; }
+.history-table th:first-child { position: sticky; inset-inline-start: 0; z-index: 1; }
+.history-table tbody th { background: var(--surface); }
+.history-table tbody tr:hover th { background: var(--raised); }
+.history-table td { min-width: 224px; }
+.history-table .game-mode { margin-top: 4px; font-weight: 600; color: var(--ink); }
+.mmr-cell { display: grid; grid-template-columns: auto auto; gap: 4px 12px; justify-content: start; }
+.mmr-cell span { color: var(--muted); }
+.mmr-cell strong { text-align: end; font-weight: 600; font-variant-numeric: tabular-nums; }
+.mmr-cell :is(.rollover-match,.rollover-mismatch) { padding-inline: 4px; border-radius: 4px; }
+.mmr-cell .rollover-match { background: var(--good-bg); color: var(--good); }
+.mmr-cell .rollover-mismatch { background: var(--bad-bg); color: var(--bad); }
+.mmr-cell strong span { color: inherit; font-size: .8em; }
+details { margin-top: 12px; }
+summary { cursor: pointer; color: var(--accent); font-size: .87rem; font-weight: 600; }
+summary:hover { text-decoration: underline; text-underline-offset: 3px; }
+details > p { margin-top: 8px; font-size: .87rem; }
+.attempt { padding: 12px; border: 1px solid var(--line); border-radius: 8px; }
+.attempt summary span { font-weight: 400; color: var(--muted); }
+#attempt-count { font-size: .87rem; color: var(--muted); font-weight: 400; }
+
+@media (max-width: 860px) {
+  main { padding: 24px 20px 40px; }
+  .setup-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 520px) {
+  main { padding-inline: 12px; }
+  section, .round { padding: 12px; }
+  .masthead { padding-bottom: 16px; margin-bottom: 16px; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+</style>
+</head>
+<body>
+<main>
+  <header class="masthead"><h1>중국 배틀존 MMR QA 검증</h1><p>AI 개인전과 팀전의 종료 MMR을 계산하고 다음 로그의 MMR과 대조합니다.</p></header>
+  <div class="setup-grid">
+    <section aria-labelledby="load-title">
+      <div class="panel-head"><h2 id="load-title">로그 불러오기</h2><a id="jump-to-attempts" href="#matching-title" hidden>매칭 시도 기록 보기</a></div>
+      <div class="drop" id="drop">
+        <div class="toolbar"><input type="file" id="files" accept=".log,.txt" multiple aria-describedby="file-hint"><label class="file-label" for="files">로그 파일 선택</label><span id="file-hint" class="supporting">.log 또는 .txt 여러 개를 끌어다 놓을 수도 있습니다.</span></div>
+      </div>
+      <div class="toolbar"><button id="export" disabled>결과 CSV 저장</button><button id="clear" disabled>비우기</button></div>
+      <p id="message" role="status" aria-live="polite">로그를 선택하면 결과가 표시됩니다.</p>
+      <ul id="issues" hidden></ul>
+      <details id="file-summary" hidden><summary>파일별 매칭·경기 기록</summary><div class="scroll"><table><thead><tr><th>파일</th><th>매칭 요청</th><th>매칭 오류 응답</th><th>확인된 경기 번호</th></tr></thead><tbody id="file-summary-rows"></tbody></table></div></details>
+    </section>
+    <section aria-labelledby="settings-title">
+      <div class="panel-head"><h2 id="settings-title">시뮬레이션 설정</h2></div>
+      <form class="toolbar" id="settings"><label for="k-factor">시즌 K값</label><input type="number" id="k-factor" min="1" step="1" required><button id="apply-k">K값 적용</button></form>
+      <p id="current-k" aria-live="polite"></p>
+      <p class="supporting">과거 로그는 해당 경기 시즌의 K값으로 대조하세요.</p>
+    </section>
+  </div>
+  <section class="results-section" aria-labelledby="result-title">
+    <div class="panel-head"><h2 id="result-title">경기별 검증 결과</h2></div>
+    <div id="totals" class="stats" aria-live="polite"></div>
+    <div id="player-summary" hidden><h3>참가자별 경기 요약</h3><p>이전 경기의 예상 검색값과 다음 참가 경기 시작값을 50점 단위로 환산한 검색값을 비교합니다. 차이는 다음 경기 검색 환산값에서 예상 검색값을 뺀 값입니다.</p><div id="player-summary-table" class="scroll" tabindex="0" aria-label="참가자별 경기 요약표"></div></div>
+    <div id="results"></div>
+    <p class="results-empty">경기 로그를 불러오면 참가자별 MMR과 검색값 대조 결과가 표시됩니다.</p>
+    <details class="rules"><summary>계산 및 대조 기준</summary>
+      <p>4인 AI 개인전은 최종 BP 순위로, 최대 3대3 AI 팀전은 최종 팀 승패로 상대별 결과를 정합니다. 18홀 종료를 확인한 경기에 상대별 절삭과 합산을 적용합니다.</p>
+      <p>매칭 검색은 MMR을 50점 단위로 절삭합니다. 예를 들어 2,183점은 2,150점, 2,219점은 2,200점으로 검색합니다. 종료값은 다음 로그의 시작 MMR 또는 직접 입력한 서버 실측값과 대조합니다.</p>
+      <p>로그 파일은 이 브라우저 안에서 처리됩니다.</p>
+    </details>
+  </section>
+  <section id="matching-history" aria-labelledby="matching-title" hidden>
+    <div class="panel-head"><h2 id="matching-title">매칭 시도 기록</h2></div>
+    <p>매칭 요청 당시의 유저 MMR과 배정된 고스트 sMMR을 확인합니다. 서버 응답에 <code>correction_mmr</code>이 기록되면 보정값을 함께 표시합니다. 재매칭으로 고스트가 해제된 경우에도 이전 배정이 표시됩니다.</p>
+    <div class="toolbar"><label for="attempt-filter">라운드 상태</label><select id="attempt-filter"><option value="all">전체</option><option value="pending">시작 미확인</option><option value="started">시작 확인</option></select><strong id="attempt-count" aria-live="polite"></strong></div>
+    <div id="attempt-results"></div>
+  </section>
+</main>
+<script id="analysis-core">
+'use strict';
+
+const defaultK = 35;
+const searchMmr = value => Number.isSafeInteger(value) ? Math.trunc(value / 50) * 50 : undefined;
+const integerField = (line, key) => {
+  const value = line.match(new RegExp(`\\[${key}\\]\\|?\\s*[:=]\\s*(-?\\d+)\\b`));
+  return value ? Number(value[1]) : null;
+};
+const stringField = (line, key) => line.match(new RegExp(`\\[${key}\\]\\s*[:=]\\s*([^,]+)`))?.[1].trim() ?? '';
+const modes = { BattleZon_AIIndividual: 'AI 개인전', BattleZon_AITeam: 'AI 팀전' };
+const aiModes = { 1: 'BattleZon_AITeam', 4: 'BattleZon_AIIndividual' };
+const teams = { 1: '레드팀', 2: '블루팀' };
+const teamIndexes = { BattleZonPlayer_TeamRed: 1, BattleZonPlayer_TeamBlue: 2 };
+const outcomes = { Win: 1, Lose: 0, Draw: .5 };
+const outcomeLabel = { 1: '승', 0: '패', .5: '무승부' };
+
+function parseLog(name, contents) {
+  const rounds = new Map();
+  const snapshots = [];
+  const attempts = [];
+  let attempt = null;
+  const matchErrors = new Map();
+  let locals = new Map(), ghosts = new Map(), participants = new Map();
+  let lastGhost = null, active = null, holeRound = null, pointBlock = null, currentHole = 0;
+  let latest = null, startRequest = false, endRequest = null;
+  const lines = contents.split(/\r\n|\n|\r/);
+  const stamp = line => line.match(/^\[(\d{4}\.\d{2}\.\d{2}-\d{2}\.\d{2}\.\d{2}:\d{3})\]/)?.[1] ?? '';
+  const source = index => ({ name, line: index + 1 });
+  function addAttempt(index, hasRequest) {
+    const entry = { time: stamp(lines[index]), source: source(index), hasRequest, players: [...locals.values()],
+      requestedCodes: new Set(), ghosts: new Map(), responseMmr: new Map() };
+    attempts.push(entry);
+    return entry;
+  }
+  function savePending() {
+    if (!latest || locals.size === 0 || (!latest.matched && ghosts.size === 0)) return;
+    const players = [...locals.values(), ...ghosts.values()];
+    const snapshot = { ...latest, players, state: '경기 시작 미확인' };
+    snapshots.push(snapshot);
+  }
+  function getRound(id, time) {
+    if (!rounds.has(id)) rounds.set(id, { id, players: [], points: new Map(), teamResults: new Map(), holes: 0, ack: false });
+    const round = rounds.get(id);
+    if (time && !round.firstSeen) round.firstSeen = time;
+    return round;
+  }
+  for (let index = 0; index < lines.length; index++) {
+    const line = lines[index];
+    if (!line.includes('U1BattleZon') && !line.includes('MatchingStartButton')) continue;
+    if (line.includes('AddLocalPlayerList, InPlayerDataList')) {
+      savePending();
+      attempt = null;
+      locals = new Map();
+      ghosts = new Map();
+      participants = new Map();
+      lastGhost = null;
+      latest = { time: stamp(line), source: source(index), matched: false };
+    } else if (line.includes('[SUCCESS] AddLocalPlayer ')) {
+      const code = integerField(line, 'UserCode');
+      if (code == null) continue;
+      latest ??= { time: stamp(line), source: source(index), matched: false };
+      locals.set(code, { code, name: stringField(line, 'UserID') || stringField(line, 'UserNick'),
+        nickname: stringField(line, 'UserNick'), start: integerField(line, 'UserMMR'), source: source(index), ghost: false });
+    } else if (line.includes('MatchingStartButton')) {
+      if (latest) latest.matched = true;
+    } else if (line.includes('[BATTLEZON SEND][C_Req_MatchList]')) {
+      attempt = addAttempt(index, true);
+    } else if (attempt && line.includes('ServerSend:') && line.includes('[nCCCode_]') && line.includes('[eGameType_]') && !attempt.mode) {
+      attempt.mode = aiModes[integerField(line, 'eGameType_')];
+    } else if (attempt && !attempt.response && line.includes('ServerSend:') && line.includes('[TeeType]')) {
+      const code = integerField(line, 'UserCode');
+      if (code != null) attempt.requestedCodes.add(code);
+    } else if (line.includes('[S_Ack_MatchList][MMR]')) {
+      const count = line.match(/\[MMR\]\s+count=(\d+)\b/)?.[1];
+      const row = line.match(/\[MMR\]\s+index=\d+\s+usercode=(\d+)\s+mmr=([+-]?\d+)\s+correction_mmr=([+-]?\d+)\b/);
+      if (count === undefined && !row) continue;
+      if (!attempt || (!attempt.hasRequest && attempt.time !== stamp(line))) attempt = addAttempt(index, false);
+      attempt.response ??= source(index);
+      if (count !== undefined) attempt.responseMmrCount = Number(count);
+      if (row) {
+        const [, userCode, mmr, correction] = row;
+        attempt.responseMmr.set(Number(userCode), { mmr: Number(mmr), correction: Number(correction), source: source(index) });
+      }
+    } else if (line.includes('[S_Ack_MatchList]')) {
+      const error = line.match(/\bErrorCode\s*=\s*(-?\d+)\b/)?.[1];
+      if (error && Number(error) !== 0) matchErrors.set(error, (matchErrors.get(error) ?? 0) + 1);
+      if (attempt) {
+        attempt.error = error && Number(error) !== 0 ? error : null;
+        attempt.response = source(index);
+      }
+    } else if (attempt && line.includes('[MatchRecDataList_ Size]')) {
+      attempt.candidates = integerField(line, 'MatchRecDataList_ Size');
+      attempt.mode ??= aiModes[integerField(line, 'eGameType_')];
+    } else if (line.includes('ReMatching : clear record players') || line.includes('[BATTLEZON SEND][C_Req_Disconnect]')) {
+      if (attempt && !attempt.gameId && line.includes('ReMatching : clear record players')) attempt.rematch = source(index);
+      attempt = null;
+    } else if (line.includes('[RemoveAllOtherPlayer]')) {
+      ghosts = new Map();
+      lastGhost = null;
+      if (attempt) attempt.newPreview = true;
+    } else if (line.includes('[SUCCESS]') && line.includes(' AddRecordPlayer ')) {
+      const code = integerField(line, 'UserCode');
+      if (code == null) continue;
+      lastGhost = { code, name: stringField(line, 'UserNick'), ghost: true, start: null };
+      ghosts.set(code, lastGhost);
+      if (attempt && !attempt.error) {
+        if (attempt.newPreview) attempt.ghosts = new Map();
+        attempt.newPreview = false;
+        attempt.ghosts.set(code, lastGhost);
+      }
+    } else if (lastGhost && line.includes('[CRecordData Info]') && line.includes('[sMMR]')) {
+      lastGhost.start = integerField(line, 'sMMR');
+      lastGhost.recordId = integerField(line, 'nGameNo');
+      lastGhost.source = source(index);
+    } else if (lastGhost && line.includes('[FU1ReplayRecordData Info]')) {
+      lastGhost.replay = integerField(line, 'UserMMR');
+      lastGhost.replaySource = source(index);
+    } else if (lastGhost && !lastGhost.name && line.includes('SetPowerLevelAndMedalGradeType') && line.includes('[NickName]')) {
+      lastGhost.name = stringField(line, 'NickName');
+    } else if (line.includes('ServerSend:') && line.includes('[user_code]') && line.includes('[average_score]')) {
+      const code = integerField(line, 'user_code');
+      if (code != null) participants.set(code, { score: integerField(line, 'average_score'),
+        team: integerField(line, 'team_index'), source: source(index) });
+    } else if (line.includes('[BATTLEZON SEND][C_Req_RecGameStart]')) {
+      startRequest = true;
+    } else if (startRequest && line.includes('[nGameNo_]') && line.includes('[btMatchType_]')) {
+      startRequest = false;
+      const id = integerField(line, 'nGameNo_');
+      if (!id || id < 0) continue;
+      active = getRound(id, stamp(line));
+      if (attempt && !attempt.error) {
+        attempt.gameId = id;
+        active.attempt = attempt;
+      }
+      attempt = null;
+      active.time ??= stamp(line);
+      active.source ??= source(index);
+      active.matchType = integerField(line, 'btMatchType_');
+      if (participants.size) {
+        active.players = [...participants].map(([code, info]) => {
+          if (locals.has(code)) return { ...locals.get(code), team: info.team };
+          const ghost = ghosts.get(code);
+          const start = ghost?.start ?? info.score;
+          if (ghost || (locals.size === 3 && participants.size === 4 && start >= 300)) {
+            return { ...ghost, code, team: info.team, ghost: true, start, source: ghost?.source ?? info.source,
+              setup: info.score, setupSource: info.source };
+          }
+          return { code, team: info.team, ghost: null, start: null };
+        });
+      }
+      participants = new Map();
+      latest = null;
+    } else if (active && line.includes('ServerSend:') && line.includes('[BattlezonType]')) {
+      active.mode = stringField(line, 'BattlezonType');
+      active.modeSource = source(index);
+      if (active.attempt) active.attempt.mode = active.mode;
+    } else if (line.includes('[RecvGameStart]')) {
+      const id = integerField(line, 'ReciveRecGameStartInfo.nBattleLogCode_');
+      if (id && rounds.has(id)) rounds.get(id).startAck = true;
+    } else if (line.includes('[nBattleLogCode_]') && line.includes('[GameType_]') && line.includes('[HoleNumber_]')) {
+      const id = integerField(line, 'nBattleLogCode_');
+      if (!id || id < 0) continue;
+      const round = getRound(id, stamp(line));
+      const hole = integerField(line, 'HoleNumber_');
+      if (line.includes('ServerRecv:')) {
+        holeRound = round;
+        currentHole = hole;
+        pointBlock = null;
+        round.gameType = integerField(line, 'GameType_');
+      }
+      round.holes = Math.max(round.holes, hole ?? 0);
+      if (line.includes('ServerSend:') && line.includes('[btMatchType_]')) active = round;
+    } else if (line.includes('SetBattlePointResult][START]')) {
+      const hole = integerField(line, 'holeno');
+      pointBlock = holeRound && currentHole === hole && hole > 0 ? holeRound : null;
+    } else if (line.includes('SetBattlePointResult][END]')) {
+      pointBlock = null;
+    } else if (pointBlock && line.includes('ServerRecv:') && line.includes('[bpoint_of_change_]')) {
+      const code = integerField(line, 'nUserCode_');
+      const bp = integerField(line, 'bpoint_');
+      if (code == null || bp == null) continue;
+      const old = pointBlock.points.get(code);
+      if (!old || old.hole <= currentHole) pointBlock.points.set(code, { bp, hole: currentHole, source: source(index),
+        conflict: old?.hole === currentHole && (old.conflict || old.bp !== bp) });
+    } else if (holeRound && currentHole === 18 && line.includes('::UpdateTeamResult]') &&
+      integerField(line, 'HoleNumber') === 18 && integerField(line, 'Final') === 1) {
+      const code = integerField(line, 'UserCode');
+      const team = teamIndexes[stringField(line, 'Team')];
+      const outcome = outcomes[stringField(line, 'TeamResult')];
+      if (code == null || !Number.isInteger(team) || typeof outcome !== 'number') continue;
+      const old = holeRound.teamResults.get(code);
+      if (old && (old.team !== team || old.outcome !== outcome)) holeRound.conflict = true;
+      holeRound.teamResults.set(code, { team, outcome, name: stringField(line, 'NickName'), source: source(index) });
+    } else if (line.includes('[BATTLEZON SEND][C_Req_RecGameEnd]')) {
+      endRequest = active;
+    } else if (endRequest && line.includes('Display: CommonEvent::ID::S_Ack_RecGameEnd')) {
+      if (integerField(line, 'nResult_') === 1) {
+        endRequest.ack = true;
+        endRequest.end = stamp(line);
+        endRequest.endSource = source(index);
+      }
+      endRequest = null;
+    }
+  }
+  savePending();
+  return { name, rounds: [...rounds.values()], snapshots, matchRequests: attempts.filter(entry => entry.hasRequest).length, matchErrors, attempts };
+}
+
+function analyze(logs, kFactor = defaultK) {
+  const rounds = new Map();
+  const snapshots = [...new Map(logs.flatMap(log => log.snapshots).map(snapshot => [
+    `${snapshot.time}/${snapshot.players.map(p => `${p.code}:${p.start}`).sort().join()}`, snapshot
+  ])).values()];
+  for (const round of logs.flatMap(log => log.rounds)) {
+    const existing = rounds.get(round.id);
+    if (!existing) { rounds.set(round.id, { ...round, points: new Map(round.points), teamResults: new Map(round.teamResults) }); continue; }
+    const rosterValues = players => players.map(p => `${p.code}:${p.start}:${p.ghost}:${p.team}`).sort().join();
+    if (existing.players.length && round.players.length && rosterValues(existing.players) !== rosterValues(round.players)) existing.conflict = true;
+    if (round.conflict || (existing.mode && round.mode && existing.mode !== round.mode)) existing.conflict = true;
+    if (!existing.players.length) {
+      existing.players = round.players;
+    }
+    existing.time ||= round.time;
+    existing.source ??= round.source;
+    if (round.firstSeen && (!existing.firstSeen || round.firstSeen < existing.firstSeen)) existing.firstSeen = round.firstSeen;
+    for (const [code, point] of round.points) {
+      const known = existing.points.get(code);
+      if (!known || point.hole > known.hole) existing.points.set(code, point);
+      else if (known.hole === point.hole && (known.bp !== point.bp || point.conflict)) {
+        existing.points.set(code, { ...known, conflict: true });
+      }
+    }
+    for (const [code, result] of round.teamResults) {
+      const known = existing.teamResults.get(code);
+      if (known && (known.team !== result.team || known.outcome !== result.outcome)) existing.conflict = true;
+      if (!known) existing.teamResults.set(code, result);
+    }
+    existing.holes = Math.max(existing.holes, round.holes);
+    existing.ack ||= round.ack;
+    existing.end ??= round.end;
+    existing.endSource ??= round.endSource;
+    existing.gameType ??= round.gameType;
+    existing.matchType ??= round.matchType;
+    existing.mode ||= round.mode;
+    existing.modeSource ??= round.modeSource;
+  }
+  const matches = [...rounds.values(), ...snapshots].sort((a, b) =>
+    (a.time || a.firstSeen || '9999').localeCompare(b.time || b.firstSeen || '9999') || (a.id ?? 0) - (b.id ?? 0));
+  for (const match of matches) {
+    if (!match.id) continue;
+    const players = match.players;
+    match.mode ||= aiModes[match.gameType] ?? '';
+    const isTeam = match.mode === 'BattleZon_AITeam';
+    const solo = match.mode === 'BattleZon_AIIndividual';
+    const red = players.filter(p => p.team === 1 && p.ghost === false).length;
+    const blue = players.filter(p => p.team === 2 && p.ghost === true).length;
+    const validRoster = isTeam ? red >= 1 && red <= 3 && red === blue && red + blue === players.length
+      : players.length === 4 && players.some(p => p.ghost);
+    const valid = validRoster && players.every(p => p.ghost !== null && Number.isSafeInteger(p.start));
+    const teamResults = new Map();
+    let teamConflict = false;
+    for (const [code, final] of match.teamResults) {
+      const player = players.find(p => p.code === code);
+      if (!player) continue;
+      const known = teamResults.get(final.team);
+      if (player.team !== final.team || (known && known.outcome !== final.outcome)) teamConflict = true;
+      if (!known) teamResults.set(final.team, final);
+    }
+    const redFinal = teamResults.get(1);
+    const blueFinal = teamResults.get(2);
+    const bothTeams = Boolean(redFinal && blueFinal);
+    if (bothTeams && redFinal.outcome + blueFinal.outcome !== 1) teamConflict = true;
+    const finalPoints = players.every(p => match.points.get(p.code)?.hole === 18);
+    const conflicts = match.conflict || players.some(p => {
+      const point = match.points.get(p.code);
+      return (solo && point?.hole === 18 && point.conflict) || (p.ghost && p.setup != null && p.setup !== p.start);
+    });
+    if (conflicts || (isTeam && teamConflict)) match.state = '로그 값 충돌';
+    else if ((!solo && !isTeam) || (match.matchType != null && match.matchType !== 0)) match.state = '지원 범위 외';
+    else if (!valid) match.state = '참가자 정보 부족';
+    else if (match.holes < 18 || (solo && !finalPoints)) match.state = '18홀 결과 없음';
+    else if (isTeam && !bothTeams) match.state = '최종 팀 승패 없음';
+    else if (!match.ack) match.state = '종료 응답 없음';
+    else match.state = '계산 완료';
+    match.teamOutcome = isTeam && bothTeams && !teamConflict ? redFinal.outcome : null;
+    match.players = players.map(p => {
+      const point = match.points.get(p.code);
+      const final = isTeam ? match.teamResults.get(p.code) : null;
+      const teamResult = isTeam && !teamConflict ? teamResults.get(p.team) : null;
+      const bp = isTeam && match.holes === 18 && (point?.hole !== 18 || point.conflict) ? undefined : point;
+      return { ...p, name: isTeam ? final?.name || p.nickname || p.name : p.name, bp: bp?.bp, bpSource: bp?.source,
+        account: isTeam && p.ghost === false && p.name !== p.nickname ? p.name : '',
+        teamResult: teamResult?.outcome, teamResultSource: final?.source ?? teamResult?.source };
+    });
+    if (match.state !== '계산 완료') continue;
+    for (const player of match.players) {
+      if (solo) player.rank = 1 + match.players.filter(other => other.bp > player.bp).length;
+      const opponents = match.players.filter(other => isTeam ? other.team !== player.team : other.code !== player.code);
+      player.pairs = opponents.map(other => {
+        const expected = 1 / (1 + 10 ** ((other.start - player.start) / 400));
+        const outcome = isTeam ? player.teamResult : player.bp > other.bp ? 1 : player.bp < other.bp ? 0 : .5;
+        const raw = kFactor * (outcome - expected);
+        return { other, expected, outcome, raw, delta: Math.trunc(raw) || 0 };
+      });
+      player.delta = player.pairs.reduce((sum, pair) => sum + pair.delta, 0);
+      player.calculated = player.start + player.delta;
+      if (!player.ghost) {
+        player.nextSearchMmr = searchMmr(player.calculated);
+        for (const candidate of matches) {
+          if (!candidate.time || candidate.time <= match.end) continue;
+          const next = candidate.players.find(other => other.code === player.code && other.ghost === false && Number.isSafeInteger(other.start));
+          if (next) { player.observed = next; break; }
+        }
+      }
+    }
+    match.players.sort((a, b) => isTeam ? a.team - b.team || (b.bp ?? -Infinity) - (a.bp ?? -Infinity) : a.rank - b.rank);
+  }
+  return matches;
+}
+
+function listAttempts(logs) {
+  const started = new Set(logs.flatMap(log => log.rounds).filter(round => round.startAck || round.holes > 0 || round.ack).map(round => round.id));
+  const unique = new Map();
+  for (const attempt of logs.flatMap(log => log.attempts)) {
+    const codes = attempt.requestedCodes.size ? [...attempt.requestedCodes] : attempt.players.map(player => player.code);
+    const key = `${attempt.time || `${attempt.source.name}:${attempt.source.line}`}/${codes.sort().join(',')}`;
+    const known = unique.get(key);
+    if (!known || (attempt.gameId && !known.gameId) || (!known.gameId && (attempt.ghosts.size > known.ghosts.size || (attempt.rematch && !known.rematch)))) {
+      const players = codes.map(code => attempt.players.find(player => player.code === code) ?? { code });
+      unique.set(key, { ...attempt, players });
+    }
+    if (known) {
+      const entry = unique.get(key);
+      entry.responseMmr = new Map([...known.responseMmr, ...attempt.responseMmr]);
+      entry.responseMmrCount ??= known.responseMmrCount ?? attempt.responseMmrCount;
+    }
+  }
+  return [...unique.values()].map(attempt => ({ ...attempt, started: started.has(attempt.gameId) }))
+    .sort((a, b) => b.time.localeCompare(a.time));
+}
+</script>
+<script>
+'use strict';
+
+const byId = id => document.getElementById(id);
+const format = value => Number.isFinite(value) ? value.toLocaleString('ko-KR') : '—';
+const signed = value => Number.isFinite(value) ? (value > 0 ? '+' : '') + format(value) : '—';
+const locationOf = source => source ? `${source.name}:${source.line}` : '';
+const text = value => String(value ?? '').replace(/[&<>"']/g, character => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+})[character]);
+const bindingKey = (match, player) => `${match.id}/${player.code}`;
+const files = new Map(), overrides = new Map(), errors = new Map();
+let matches = [];
+let busy = false;
+let kFactor = defaultK;
+
+function actualFor(match, player) {
+  return overrides.get(bindingKey(match, player));
+}
+
+function nextMatchJudgment(player) {
+  const observedSearch = searchMmr(player.observed?.start);
+  return observedSearch === undefined ? null : observedSearch === player.nextSearchMmr;
+}
+
+function judgment(match, player) {
+  if (match.state !== '계산 완료') return { label: '계산 제외', style: '' };
+  if (player.ghost) return { label: '고스트 계산값', style: '' };
+  const observedEnd = actualFor(match, player)?.score ?? player.observed?.start;
+  if (!Number.isSafeInteger(observedEnd)) return { label: '실측 미확인', style: 'pending' };
+  return observedEnd === player.calculated ? { label: '일치', style: 'good' } : { label: '불일치', style: 'bad' };
+}
+
+function actualLabel(actual) {
+  return actual ? '직접 입력' : '';
+}
+
+function actualCells(match, player) {
+  const actual = actualFor(match, player);
+  const result = judgment(match, player);
+  return { actual, result, change: actual ? signed(actual.score - player.start) : '—' };
+}
+
+function renderPlayer(match, player) {
+  const editable = match.state === '계산 완료' && !player.ghost;
+  const key = bindingKey(match, player);
+  const info = actualCells(match, player);
+  const name = text(player.name || player.code);
+  const next = nextMatchJudgment(player);
+  const result = match.mode === 'BattleZon_AITeam' ? `${teams[player.team] ?? '—'}${player.teamResult != null ? ` · ${outcomeLabel[player.teamResult]}` : ''}`
+    : player.rank ? `${player.rank}위` : '—';
+  return `<tr${editable ? ` data-player="${key}"` : ''}>
+    <td>${result}</td><td><strong>${name}</strong><small>${player.ghost ? '고스트' : player.ghost === false ? '유저' : '구분 미확인'} · ${player.account ? `${text(player.account)} · ` : ''}${player.code}</small></td>
+    <td>${format(player.start)}${player.ghost ? '<small>매칭 sMMR</small>' : ''}</td><td>${format(player.replay)}</td>
+    <td>${signed(player.bp)}</td><td>${signed(player.delta)}</td><td>${format(player.calculated)}</td><td>${format(player.nextSearchMmr)}</td>
+    <td>${format(player.observed?.start)}</td><td>${format(searchMmr(player.observed?.start))}${next === null ? '' : `<small class="status ${next ? 'good' : 'bad'}">${next ? '일치' : '불일치'}</small>`}</td>
+    <td>${editable ? `<input type="number" min="0" step="1" data-actual="${key}" aria-label="게임 ${match.id} ${name} 실측 종료 MMR" value="${info.actual?.score ?? ''}" placeholder="미확인"><small class="evidence">${actualLabel(info.actual)}</small>` : '—'}</td>
+    <td class="actual-change">${info.change}</td><td class="status ${info.result.style}">${info.result.label}</td>
+  </tr>`;
+}
+
+function displayTime(time) {
+  return time ? time.replace(/-(\d{2})\.(\d{2})\.(\d{2}):\d{3}$/, ' $1:$2:$3') : '시각 미확인';
+}
+
+function renderSummary(rounds) {
+  const people = new Map();
+  rounds.forEach(match => match.players.forEach(player => {
+    if (player.ghost !== false) return;
+    if (!people.has(player.code)) people.set(player.code, { player, games: new Map() });
+    people.get(player.code).games.set(match.id, player);
+  }));
+  byId('player-summary').hidden = !people.size;
+  if (!people.size) { byId('player-summary-table').innerHTML = ''; return; }
+  const heads = rounds.map((match,index) => `<th scope="col"><a href="#game-${match.id}">경기 ${index + 1} · ${match.id}</a>
+    <small class="game-mode">${Object.hasOwn(modes, match.mode) ? modes[match.mode] : '모드 미확인'}</small>
+    <small>${text(displayTime(match.time || match.firstSeen))}</small></th>`).join('');
+  const mmrValue = (value, difference) => {
+    if (difference === undefined) return `<strong>${format(value)}</strong>`;
+    const style = difference === 0 ? 'rollover-match' : 'rollover-mismatch';
+    const label = difference === 0 ? '일치' : `불일치 · ${signed(difference)}점`;
+    return `<strong class="${style}">${format(value)} <span>${label}</span></strong>`;
+  };
+  const rows = [...people.values()].map(({player,games}) => {
+    const incoming = new Map();
+    const outgoing = new Map();
+    let previous;
+    for (const [id, result] of games) {
+      const currentSearch = searchMmr(result.start);
+      if (previous?.result.nextSearchMmr !== undefined && currentSearch !== undefined) {
+        const difference = currentSearch - previous.result.nextSearchMmr;
+        outgoing.set(previous.id, difference);
+        incoming.set(id, difference);
+      }
+      previous = { id, result };
+    }
+    const cells = rounds.map(match => {
+      const result = games.get(match.id);
+      if (!result) return '<td aria-label="미참가">—</td>';
+      return `<td><div class="mmr-cell"><span>시작 MMR</span><strong>${format(result.start)}</strong>
+        <span>시작값 검색 환산</span>${mmrValue(searchMmr(result.start), incoming.get(match.id))}
+        <span>변동 MMR</span><strong>${signed(result.delta)}</strong><span>계산 종료</span><strong>${format(result.calculated)}</strong>
+        <span>다음 검색 예상</span>${mmrValue(result.nextSearchMmr, outgoing.get(match.id))}</div></td>`;
+    }).join('');
+    return `<tr><th scope="row">${text(player.account || player.name || player.code)}<small>유저 · ${player.code}</small></th>${cells}</tr>`;
+  }).join('');
+  byId('player-summary-table').innerHTML = `<table class="history-table"><thead><tr><th scope="col">참가자</th>${heads}</tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+function renderMatch(match) {
+  const isTeam = match.mode === 'BattleZon_AITeam';
+  const sourceRows = match.players.map(player => `<tr><td>${text(player.name || player.code)}</td><td class="sources">${text(locationOf(player.source))}</td>
+    <td class="sources">${text(locationOf(player.bpSource))}</td><td class="sources">${text(locationOf(player.replaySource))}</td>
+    ${isTeam ? `<td class="sources">${text(locationOf(player.teamResultSource))}</td>` : ''}<td class="sources">${text(locationOf(player.observed?.source))}</td></tr>`).join('');
+  const pairs = match.players.flatMap(player => (player.pairs ?? []).map(pair => `<tr><td>${text(player.name || player.code)}</td>
+    <td>${text(pair.other.name || pair.other.code)}</td><td>${format(pair.other.start)}</td><td>${(pair.expected * 100).toFixed(2)}%</td>
+    <td>${pair.outcome}</td><td>${pair.raw.toFixed(4)}</td><td>${signed(pair.delta)}</td></tr>`)).join('');
+  const tied = !isTeam && pairs && new Set(match.players.map(p => p.bp)).size < 4;
+  const users = match.players.filter(p => p.ghost === false && Number.isFinite(p.start));
+  const average = users.length ? users.reduce((sum, p) => sum + p.start, 0) / users.length : null;
+  const gap = match.players.filter(p => p.ghost && Number.isFinite(p.start)).map(p => `${text(p.name || p.code)} ${signed(Math.round(p.start - average))}점`).join(' · ');
+  const bpLabel = match.state === '계산 완료' || match.holes === 18 ? '18홀 BP' : '확인된 BP';
+  const rule = isTeam && match.teamOutcome != null ? `<p><strong>최종 ${match.teamOutcome === .5 ? '무승부' : match.teamOutcome === 1 ? '레드팀 승리' : '블루팀 승리'}</strong>${pairs ? ` · 상대팀과 ${users.reduce((sum, player) => sum + player.pairs.length, 0)}쌍 비교` : ''}</p>` : '';
+  const mode = Object.hasOwn(modes, match.mode) ? modes[match.mode] : '';
+  return `<article class="round"${match.id ? ` id="game-${match.id}"` : ''}><div class="round-head"><div><h3>${match.id ? `게임 ${match.id}` : '로비 MMR 기록'}${mode ? ` · ${mode}` : ''}</h3>
+    <p>${!match.time && match.firstSeen ? '최초 로그 ' : ''}${text(displayTime(match.time || match.firstSeen))} · ${text(locationOf(match.source))}</p></div><strong class="status ${match.state === '계산 완료' ? 'good' : 'pending'}">${match.state}${match.holes ? ` · ${match.holes}홀` : ''}</strong></div>
+    ${rule}
+    ${average !== null ? `<p>유저 평균 MMR ${format(Math.round(average))}${gap ? ` · 고스트 sMMR과 평균의 차이 ${gap}` : ''}</p>` : ''}
+    ${tied || match.teamOutcome === .5 ? '<p class="condition">동점에 시뮬레이션 기준 S=0.5를 적용했습니다.</p>' : ''}
+    ${match.players.length ? `<div class="scroll"><table aria-label="참가자별 MMR 검증"><thead><tr>
+      <th>${isTeam ? '팀 · 결과' : 'BP 순위'}</th><th>참가자</th><th>시작 MMR</th><th>고스트 녹화 MMR</th><th>${bpLabel}</th><th>계산 Δ</th><th>계산 종료 MMR</th><th>다음 검색 예상</th><th>다음 로그 MMR</th><th>다음 로그 검색 환산</th><th>실측 종료 MMR</th><th>실측 Δ</th><th>종료 MMR 대조</th>
+      </tr></thead><tbody>${match.players.map(player => renderPlayer(match, player)).join('')}</tbody></table></div>` : ''}
+    ${pairs ? `<details><summary>상대별 계산</summary><div class="scroll"><table><thead><tr><th>참가자</th><th>상대</th><th>상대 시작 MMR</th><th>예상 승률</th><th>결과값</th><th>절삭 전</th><th>변화량</th></tr></thead><tbody>${pairs}</tbody></table></div></details>` : ''}
+    <details><summary>로그 출처</summary>${match.modeSource ? `<p>경기 모드 · ${text(locationOf(match.modeSource))}</p>` : ''}${match.endSource ? `<p>종료 성공 · ${text(locationOf(match.endSource))}</p>` : ''}${sourceRows ? `<div class="scroll"><table><thead><tr><th>참가자</th><th>시작 MMR</th><th>BP</th><th>고스트 녹화 MMR</th>${isTeam ? '<th>최종 팀 결과</th>' : ''}<th>다음 매칭 관측</th></tr></thead><tbody>${sourceRows}</tbody></table></div>` : ''}</details></article>`;
+}
+
+function renderTotals() {
+  const complete = matches.filter(m => m.state === '계산 완료');
+  const statuses = complete.flatMap(m => m.players.filter(p => !p.ghost).map(p => judgment(m, p).label));
+  const totals = [['계산 완료 경기', complete.length], ['계산 제외·로비 기록', matches.length - complete.length],
+    ...['일치', '불일치', '실측 미확인'].map(label => [label, statuses.filter(value => value === label).length])];
+  const kinds = { 일치: 'good', 불일치: 'bad', '실측 미확인': 'pending' };
+  byId('totals').innerHTML = matches.length ? totals.map(([label, value]) => `<span class="stat" data-kind="${kinds[label] ?? 'neutral'}">${label} <strong>${value}</strong></span>`).join('') : '';
+}
+
+function renderAttempts() {
+  const attempts = listAttempts([...files.values()]);
+  const filter = byId('attempt-filter').value;
+  const shown = attempts.filter(attempt => filter === 'all' || attempt.started === (filter === 'started'));
+  byId('matching-history').hidden = attempts.length === 0;
+  byId('jump-to-attempts').hidden = attempts.length === 0;
+  byId('attempt-count').textContent = `${shown.length}건 표시 · 전체 ${attempts.length}건`;
+  byId('attempt-results').innerHTML = shown.map((attempt, index) => {
+    const mode = modes[attempt.mode] ?? '모드 미확인';
+    const round = attempt.started ? `경기 ${attempt.gameId} 시작` : '라운드 시작 미확인';
+    const status = attempt.error ? `매칭 실패 · 코드 ${attempt.error}` : attempt.rematch ? '고스트 해제 · 재매칭' :
+      attempt.ghosts.size ? '고스트 배정' : attempt.response ? '응답 수신 · 배정 미확인' : '응답 미확인';
+    const people = new Map([...attempt.players, ...attempt.ghosts.values()].map(player => [player.code, player]));
+    for (const code of attempt.responseMmr.keys()) {
+      if (!people.has(code)) people.set(code, { code });
+    }
+    const hasResponseMmr = attempt.responseMmrCount != null || attempt.responseMmr.size > 0;
+    const rows = [...people.values()].map(player => {
+      const mmr = attempt.responseMmr.get(player.code);
+      const type = player.ghost ? '고스트 · sMMR' : player.source ? '유저 · 시작 MMR' : '서버 응답 참가자';
+      return `<tr><td>${type}</td><td>${text(player.name || player.code)}</td><td>${format(player.start)}</td>
+        ${hasResponseMmr ? `<td>${format(mmr?.mmr)}</td><td>${signed(mmr?.correction)}</td>` : ''}
+        <td class="sources">${text(locationOf(player.source) || '—')}${mmr ? `<small>응답 · ${text(locationOf(mmr.source))}</small>` : ''}</td></tr>`;
+    }).join('');
+    const sources = [attempt.hasRequest && `요청 ${locationOf(attempt.source)}`, attempt.response && `응답 ${locationOf(attempt.response)}`,
+      attempt.rematch && `재매칭 ${locationOf(attempt.rematch)}`, attempt.candidates != null && `서버 반환 ${attempt.candidates}건`,
+      attempt.responseMmrCount != null && `MMR 응답 ${attempt.responseMmr.size}/${attempt.responseMmrCount}건`].filter(Boolean).join(' · ');
+    return `<details class="attempt"${index === 0 ? ' open' : ''}><summary>${text(attempt.time || '시각 미확인')} · ${mode} <span>· ${text(status)} · ${round}</span></summary>
+      <p class="sources">${text(sources)}</p>
+      ${rows ? `<div class="scroll"><table aria-label="매칭 시도 참가자"><thead><tr><th>구분</th><th>참가자</th><th>기존 로그 MMR</th>${hasResponseMmr ? '<th>서버 응답 MMR</th><th>보정 MMR</th>' : ''}<th>로그 출처</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p>참가자 MMR 기록이 없습니다.</p>'}</details>`;
+  }).join('') || '<p>선택한 조건에 해당하는 매칭 시도가 없습니다.</p>';
+}
+
+function render() {
+  renderTotals();
+  renderAttempts();
+  const rounds = matches.filter(match => match.id);
+  const lobby = matches.filter(match => !match.id);
+  renderSummary(rounds);
+  byId('results').innerHTML = rounds.map(renderMatch).join('') +
+    (lobby.length ? `<details><summary>게임번호 없는 로비 기록 ${lobby.length}건</summary>${lobby.map(renderMatch).join('')}</details>` : '');
+  byId('current-k').textContent = `적용 중 · K=${format(kFactor)}`;
+  byId('export').disabled = busy || !matches.length;
+  byId('clear').disabled = busy || (!files.size && !errors.size);
+  const logs = [...files.values()];
+  byId('file-summary').hidden = !logs.length;
+  byId('file-summary-rows').innerHTML = logs.map(log => {
+    const errors = [...log.matchErrors].map(([code, count]) => `코드 ${code} · ${count}건`).join(' / ');
+    const ids = log.rounds.map(round => round.id).join(', ');
+    return `<tr><td class="sources">${text(log.name)}</td><td>${log.matchRequests}건</td><td>${text(errors || '—')}</td><td>${ids || '—'}</td></tr>`;
+  }).join('');
+  byId('issues').hidden = errors.size === 0;
+  byId('issues').innerHTML = [...errors].map(([name, reason]) => `<li>${text(name)} · ${text(reason)}</li>`).join('');
+  const failureCount = logs.reduce((sum, log) => sum + [...log.matchErrors.values()].reduce((total, count) => total + count, 0), 0);
+  byId('message').textContent = files.size || errors.size ? `${files.size}개 파일 분석 · ${matches.filter(match => match.id).length}경기 확인${failureCount ? ` · 매칭 오류 응답 ${failureCount}건` : ''}${errors.size ? ` · 확인 필요 ${errors.size}개 파일` : ''}` : '로그를 선택하면 결과가 표시됩니다.';
+}
+
+function decode(buffer) {
+  const bytes = new Uint8Array(buffer);
+  if (bytes[0] === 0xff && bytes[1] === 0xfe) return new TextDecoder('utf-16le').decode(buffer);
+  if (bytes[0] === 0xfe && bytes[1] === 0xff) return new TextDecoder('utf-16be').decode(buffer);
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(buffer); }
+  catch { return new TextDecoder('gb18030').decode(buffer); }
+}
+
+async function readFiles(selection) {
+  if (busy || !selection.length) return;
+  busy = true;
+  byId('files').disabled = true;
+  try {
+    for (const file of selection) {
+      const key = JSON.stringify([file.name, file.size, file.lastModified]);
+      if (files.has(key)) continue;
+      byId('message').textContent = `${file.name} 분석 중`;
+      try {
+        const parsed = parseLog(file.name, decode(await file.arrayBuffer()));
+        files.set(key, parsed);
+        if (!parsed.rounds.length && !parsed.snapshots.length && !parsed.attempts.length && !parsed.matchErrors.size) errors.set(file.name, '지원하는 매칭 또는 경기 로그를 찾을 수 없습니다.');
+        else errors.delete(file.name);
+      } catch (error) {
+        errors.set(file.name, `읽기 실패 · ${error.message}`);
+      }
+    }
+    matches = analyze([...files.values()], kFactor);
+  } finally {
+    busy = false;
+    byId('files').disabled = false;
+    render();
+  }
+}
+
+function exportResults() {
+  const rows = [['게임번호','매칭 시각(로그)','경기 상태','홀','참가자','유저 코드','구분','BP 순위','BP','시작 MMR','고스트 녹화 MMR',
+    '계산 변화','계산 종료','실측 변화','실측 종료','종료 MMR 대조','실측 출처','매칭 로그','시작 MMR 로그','BP 로그','종료 로그',
+    '경기 모드','팀','최종 팀 결과','팀 결과 로그','시뮬레이션 K값','다음 검색 예상 MMR','다음 로그 MMR','다음 로그 검색 환산 MMR','검색값 대조','다음 매칭 로그']];
+  for (const match of matches) {
+    for (const player of match.players.length ? match.players : [{}]) {
+      const actual = actualFor(match, player);
+      const next = nextMatchJudgment(player);
+      rows.push([match.id, match.time, match.state, match.holes, player.name, player.code,
+        player.ghost ? '고스트' : player.ghost === false ? '유저' : '', player.rank, player.bp, player.start, player.replay,
+        player.delta, player.calculated, actual ? actual.score - player.start : '', actual?.score, judgment(match, player).label,
+        actual?.kind,
+        locationOf(match.source), locationOf(player.source), locationOf(player.bpSource), locationOf(match.endSource),
+        Object.hasOwn(modes, match.mode) ? modes[match.mode] : '', teams[player.team], outcomeLabel[player.teamResult], locationOf(player.teamResultSource), kFactor,
+        player.nextSearchMmr, player.observed?.start, searchMmr(player.observed?.start), next === null ? '' : next ? '일치' : '불일치', locationOf(player.observed?.source)]);
+    }
+  }
+  const cell = value => {
+    let string = String(value ?? '');
+    if (typeof value === 'string' && /^[\s]*[=+\-@\t\r]/.test(string)) string = "'" + string;
+    return `"${string.replaceAll('"', '""')}"`;
+  };
+  const url = URL.createObjectURL(new Blob(['\ufeff', rows.map(row => row.map(cell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = '중국_배틀존_MMR_QA_결과.csv';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+byId('files').addEventListener('change', event => {
+  const selection = [...event.target.files];
+  event.target.value = '';
+  readFiles(selection);
+});
+const drop = byId('drop');
+drop.addEventListener('dragover', event => { event.preventDefault(); drop.classList.add('active'); });
+drop.addEventListener('dragleave', () => drop.classList.remove('active'));
+drop.addEventListener('drop', event => {
+  event.preventDefault();
+  drop.classList.remove('active');
+  readFiles([...event.dataTransfer.files]);
+});
+const kInput = byId('k-factor');
+kInput.value = String(defaultK);
+kInput.max = String(Math.trunc(Number.MAX_SAFE_INTEGER / 4));
+byId('settings').addEventListener('submit', event => {
+  event.preventDefault();
+  const value = kInput.valueAsNumber;
+  if (!kInput.reportValidity() || !Number.isSafeInteger(value)) return;
+  kFactor = value;
+  matches = analyze([...files.values()], kFactor);
+  render();
+});
+byId('clear').addEventListener('click', () => {
+  if (busy) return;
+  files.clear(); errors.clear(); overrides.clear(); matches = [];
+  render();
+});
+byId('export').addEventListener('click', exportResults);
+byId('attempt-filter').addEventListener('change', renderAttempts);
+byId('results').addEventListener('change', event => {
+  const input = event.target;
+  const key = input.dataset.actual;
+  if (!key) return;
+  if (!input.reportValidity() || (input.value && !Number.isSafeInteger(input.valueAsNumber))) return;
+  const [id, code] = key.split('/').map(Number);
+  const match = matches.find(item => item.id === id);
+  const player = match.players.find(item => item.code === code);
+  if (input.value) overrides.set(key, { score: input.valueAsNumber, kind: '직접 입력' });
+  else overrides.delete(key);
+  const info = actualCells(match, player);
+  const row = input.closest('tr');
+  input.value = info.actual?.score ?? '';
+  row.querySelector('.evidence').innerHTML = actualLabel(info.actual);
+  row.querySelector('.actual-change').textContent = info.change;
+  const status = row.querySelector('.status');
+  status.textContent = info.result.label;
+  status.className = `status ${info.result.style}`;
+  renderTotals();
+});
+render();
+</script>
+</body>
+</html>

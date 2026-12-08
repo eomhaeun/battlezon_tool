@@ -1,0 +1,21 @@
+<div id="mmr-panel" class="tool-page" aria-labelledby="mmr-title" hidden>
+  <header class="tool-heading"><h2 id="mmr-title">MMR 로그 검증</h2><p>AI 배틀의 경기 로그로 MMR 변화와 다음 매칭 점수를 대조해요</p></header>
+  <section class="flow-stage input-stage" aria-labelledby="load-title">
+    <div class="stage-head"><h3 id="load-title">설정·입력</h3><button id="clear" class="quiet-button" disabled>비우기</button></div>
+    <div class="drop" id="drop"><div class="toolbar"><input type="file" id="files" accept=".log,.txt" multiple aria-describedby="file-hint"><label class="file-label" for="files">로그 파일 선택</label><span id="file-hint" class="supporting">.log 또는 .txt 여러 개를 끌어다 놓을 수도 있어요</span></div></div>
+    <p id="message" role="status" aria-live="polite">로그를 선택하면 결과가 표시됩니다.</p><ul id="issues" hidden></ul>
+    <div class="k-setting-summary"><span id="current-k" aria-live="polite"></span><details class="advanced-settings"><summary>시즌 K값 변경</summary><h4 id="settings-title">해당 경기 시즌의 K값을 입력해 주세요</h4><form class="toolbar" id="settings"><label for="k-factor">시즌 K값</label><input type="number" id="k-factor" min="1" step="1" required><button id="apply-k">K값 적용</button></form></details></div>
+  </section>
+  <section class="flow-stage result-stage" aria-labelledby="result-title">
+    <div class="stage-head"><h3 id="result-title">검증 결과</h3><button id="export" class="download-button" disabled>결과 CSV 저장</button></div>
+    <div id="totals" class="stats" aria-live="polite"></div>
+    <div id="results"></div><p class="results-empty">로그를 불러오면 경기별 MMR과 검색값 대조 결과가 표시돼요</p>
+  </section>
+  <details class="flow-stage evidence-stage" id="mmr-evidence"><summary>상세 근거 <span>참가자 요약·매칭 기록·계산 기준</span></summary>
+    <details id="player-summary" hidden><summary>참가자별 경기 요약</summary><p class="supporting">예상 검색값과 다음 경기 시작값을 50점 단위로 환산해 비교해요.</p><div id="player-summary-table" class="scroll" tabindex="0" aria-label="참가자별 경기 요약표"></div></details>
+    <details id="file-summary" hidden><summary>파일별 매칭·경기 기록</summary><div class="scroll"><table><thead><tr><th>파일</th><th>매칭 요청</th><th>매칭 오류 응답</th><th>확인된 경기 번호</th></tr></thead><tbody id="file-summary-rows"></tbody></table></div></details>
+    <a id="jump-to-attempts" href="#matching-title" hidden>매칭 시도 기록 보기</a>
+    <details id="matching-history" aria-labelledby="matching-title" hidden><summary id="matching-title">매칭 시도 기록</summary><p class="supporting">요청 당시 유저 MMR과 고스트 sMMR, 서버 응답 보정값을 확인해요. 재매칭으로 해제된 고스트의 이전 배정도 표시해요.</p><div class="toolbar"><label for="attempt-filter">라운드 상태</label><select id="attempt-filter"><option value="all">전체</option><option value="pending">시작 미확인</option><option value="started">시작 확인</option></select><strong id="attempt-count" aria-live="polite"></strong></div><div id="attempt-results"></div></details>
+    <details class="rules"><summary>계산 및 대조 기준</summary><p>4인 AI 개인전은 최종 BP 순위로, 최대 3대3 AI 팀전은 최종 팀 승패로 상대별 결과를 정해요. 18홀 종료를 확인한 경기에 상대별 절삭과 합산을 적용해요.</p><p>매칭 검색은 MMR을 50점 단위로 절삭해요. 2,183점은 2,150점, 2,219점은 2,200점으로 검색해요. 종료값은 다음 로그의 시작 MMR 또는 직접 입력한 서버 실측값과 대조해요.</p><p>로그 파일은 이 브라우저 안에서 처리돼요.</p></details>
+  </details>
+</div>

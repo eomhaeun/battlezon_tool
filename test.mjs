@@ -47,4 +47,5 @@ for(const [,script] of html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)) new 
 assert.ok(html.includes(source));
 const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
 assert.equal(ids.length,new Set(ids).size);
+for (const [,id] of html.matchAll(/(?:byId|el)\('([\w-]+)'\)/g)) assert.ok(ids.includes(id),`화면 요소 누락: ${id}`);
 console.log('계산 예시 / 경계값 / 잘못된 입력 / 300개 조합 / 배포 HTML 검사 통과');

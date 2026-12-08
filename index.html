@@ -239,85 +239,159 @@ summary{font-size:14px;color:#6b7684;font-weight:500;padding:4px 0}
 .section-usage{margin-bottom:12px}
 .tool-context{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:0 0 20px;color:var(--muted);font-size:14px}
 
+/* Purpose → tool → input → result → evidence. */
+main{max-width:1440px}
+.workspace{display:grid;grid-template-columns:232px minmax(0,1fr);gap:32px;align-items:start}
+.workspace-content{min-width:0}
+.tool-nav{display:block;border:0;margin:0;padding:8px 0;position:sticky;top:24px}
+.nav-group+.nav-group{margin-top:32px}
+.nav-group h2{font-size:14px;line-height:1.6;color:var(--muted);font-weight:500;letter-spacing:0;margin:0 12px 8px}
+.tool-nav button,.tool-nav [aria-pressed=true]{display:flex;align-items:flex-start;gap:4px;min-height:72px;width:100%;border:0;border-radius:12px;padding:16px 12px;text-align:left;font-size:16px;color:var(--body);background:transparent}
+.tool-nav button small{font-size:12px;font-weight:400;color:var(--muted);line-height:1.6;white-space:normal}
+.tool-nav [aria-pressed=true]{background:#e7effb;color:#205eb1}
+.tool-nav [aria-pressed=true]::after{display:none}
+.tool-nav button:not(:disabled):hover{background:#eaf0f7;color:var(--ink)}
+.tool-page,#handicap-panel{background:transparent;padding:0;border:0}
+.tool-heading{margin:0 0 24px;padding:8px 0 0}
+.tool-heading h2{font-size:26px;margin:0 0 8px;line-height:1.4}
+.tool-heading p{font-size:15px;color:var(--muted);line-height:1.8}
+.flow-stage{background:white;border:0;border-radius:20px;padding:28px;margin:0 0 20px}
+.stage-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}
+.stage-head>div{min-width:0}
+.stage-head h3,#handicap-panel .stage-head h3{font-size:19px;font-weight:600;margin:0;line-height:1.4}
+.stage-head p{font-size:14px;color:var(--muted);margin-top:6px;line-height:1.7}
+.stage-head .download-button{flex-shrink:0;font-size:14px}
+.field-label{font-size:14px;color:var(--muted);margin-bottom:8px}
+.input-stage .mode-switch{margin:0 0 16px}
+.input-guidance{font-size:13px;color:var(--muted);line-height:1.8;margin-top:0}
+.input-stage .hc-controls{margin:20px 0;gap:16px}
+.player-cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,156px),1fr));gap:12px}
+.player-card{padding:16px;background:#f7f8fa;border:0;border-radius:16px}
+.player-card-title{margin-bottom:16px;gap:8px}
+.player-card-title h4{font-size:14px;font-weight:600;margin:0;color:#333d4b}
+.player-avatar{width:28px;height:28px;border-radius:8px;font-size:13px;background:#e9edf2}
+#handicap-panel .handicap-field input{height:56px;font-size:23px;background:white;border:1px solid #edf0f3;padding:12px;outline-offset:0}
+.handicap-field>span{font-size:13px;color:var(--muted)}
+#hc-status,#hc-team-status{margin-top:16px;font-size:13px}
+.settlement-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0;border-bottom:1px solid #f2f4f6}
+.settlement-row:first-child{padding-top:0}
+.settlement-person{display:flex;align-items:center;gap:12px;font-size:15px}
+.settlement-amount{display:flex;align-items:center;gap:16px;text-align:right;flex-shrink:0}
+.settlement-amount>span{font-size:13px;color:var(--muted)}
+.settlement-amount strong{font-size:25px;font-weight:700;line-height:1.6}
+.settlement-amount .good{color:var(--primary-blue)}.settlement-amount .bad{color:var(--primary-red)}
+.settlement-totals{display:flex;justify-content:space-between;gap:16px;background:#f7f8fa;border-radius:12px;padding:16px;margin:20px 0 12px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.settlement-totals strong{font-weight:600;color:var(--body);margin-left:8px}
+#hc-output:not([hidden])+.results-empty,#hc-team-output:not([hidden])+.results-empty{display:none}
+.result-stage .results-empty{font-size:14px;line-height:1.8;margin:0;padding:24px;background:#f7f8fa}
+.team-input-groups{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.team-input-group{min-width:0;margin:0;padding:20px;border:1px solid #edf0f3;border-radius:16px}
+.team-input-group legend{font-size:14px;font-weight:600;padding:0 8px}
+.red-input-group legend{color:#a53626}.blue-input-group legend{color:#205eb1}
+.red-input-group{border-top:3px solid var(--primary-red)}.blue-input-group{border-top:3px solid var(--primary-blue)}
+.team-members{display:grid;gap:16px}
+.transfer-summary{padding:20px;border-radius:16px;background:#eef5ff;color:#205eb1;font-size:20px;text-align:center;line-height:1.8}
+.team-evidence-values{display:flex;gap:12px 24px;flex-wrap:wrap;margin:24px 0 16px;font-size:14px;color:var(--muted)}
+.team-evidence-values strong{color:var(--body);margin-left:8px}
+.result-stage .supporting{font-size:13px;margin-top:12px;line-height:1.8}
+.evidence-stage>summary{font-size:16px;font-weight:600;color:#4e5968;padding:0}
+.evidence-stage>summary span{font-size:13px;font-weight:400;color:var(--muted);margin-left:12px;line-height:1.8}
+.evidence-stage[open]>summary{padding-bottom:20px;border-bottom:1px solid var(--line)}
+.evidence-stage h3,#handicap-panel .evidence-stage h3{font-size:16px;margin:24px 0 12px}
+.evidence-stage .hc-details{grid-template-columns:1fr;margin-top:12px}
+.evidence-stage .rules{margin-top:20px;padding-top:16px}
+.evidence-stage>details{margin-top:20px}
+.k-setting-summary{border-top:1px solid var(--line);padding-top:16px;margin-top:16px}
+#current-k{display:inline-block;border:0;padding:0;margin:0 24px 0 0;font-size:14px;line-height:1.8;color:var(--muted)}
+.advanced-settings{display:inline-block;margin:0;vertical-align:top}
+.advanced-settings summary{font-size:14px;color:#205eb1;font-weight:500;padding:0;line-height:1.8}
+.advanced-settings h4{font-size:14px;font-weight:500;margin:16px 0 0;color:var(--muted)}
+#settings{align-items:center;gap:12px}#settings label{flex-basis:auto}
+#message{border:0;margin-top:16px;padding:0;font-size:13px}
+#jump-to-attempts{display:inline-block;font-size:14px;margin-top:20px}
+#matching-history{margin-top:20px}
+.round{margin-top:16px;padding:20px;border-radius:16px}
+.flow-stage .scroll table{font-size:14px}
+@media(max-width:1100px){.workspace{grid-template-columns:200px minmax(0,1fr);gap:24px}.flow-stage{padding:24px}.tool-heading h2{font-size:24px}}
+@media(max-width:850px){main{padding:28px 24px 56px}.workspace{display:block}.tool-nav{position:static;display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:28px;padding:0}.nav-group+.nav-group{margin-top:0}.nav-group h2{font-size:13px;margin:0 8px 8px}.tool-nav button,.tool-nav [aria-pressed=true]{font-size:15px;padding:12px;min-height:72px}.tool-heading{padding-top:0}.tool-heading h2{font-size:24px}}
+@media(max-width:600px){main{padding:24px 16px 48px}.masthead{margin-bottom:24px}.masthead h1{font-size:22px}.tool-nav button small{font-size:12px}.flow-stage{padding:20px;border-radius:16px}.stage-head{gap:12px;margin-bottom:20px;align-items:flex-start}.stage-head .download-button{padding:10px 12px;min-height:40px;width:auto;margin:0;font-size:13px}.stage-head h3,#handicap-panel .stage-head h3{font-size:18px}.player-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.settlement-amount strong{font-size:23px}.settlement-amount{gap:12px}.settlement-totals{flex-direction:column;gap:8px}.settlement-totals>div{display:flex;justify-content:space-between}.evidence-stage>summary span{display:block;margin:4px 0 0 20px}.tool-heading p{font-size:14px}.team-input-groups{gap:12px}.team-input-group{padding:16px 12px}.team-members{gap:16px}.transfer-summary{font-size:18px}.team-input-group .handicap-field>span{font-size:12px}.tool-nav{gap:8px}.tool-nav button,.tool-nav [aria-pressed=true]{font-size:14px}.hc-controls .control-field{min-width:100px}.hc-controls .control-field label{font-size:13px}}
+
 </style>
 </head>
 <body>
 <main>
-  <header class="masthead"><h1>중국 배틀존 시뮬레이션 도구</h1><p>경기 로그의 MMR 검증과 G핸디 사전 정산 계산을 한곳에서 확인합니다.</p></header>
-<nav class="tool-nav" aria-label="계산 도구 선택"><button type="button" data-tool="mmr" aria-pressed="true"><span class="usage-badge usage-ai">AI 배틀</span><span>MMR 로그 검증</span></button><button type="button" data-tool="handicap" aria-pressed="false"><span class="usage-badge usage-companion">동반자 배틀</span><span>G핸디 사전 정산</span></button></nav>
-<div id="mmr-panel">
-<p class="tool-context"><span class="usage-badge usage-ai">AI 배틀</span><span>AI 배틀의 MMR 매칭 점수를 검증해요</span></p>
-  <div class="setup-grid">
-    <section aria-labelledby="load-title">
-      <div class="panel-head"><h2 id="load-title">로그 불러오기</h2><a id="jump-to-attempts" href="#matching-title" hidden>매칭 시도 기록 보기</a></div>
-      <div class="drop" id="drop">
-        <div class="toolbar"><input type="file" id="files" accept=".log,.txt" multiple aria-describedby="file-hint"><label class="file-label" for="files">로그 파일 선택</label><span id="file-hint" class="supporting">.log 또는 .txt 여러 개를 끌어다 놓을 수도 있습니다.</span></div>
-      </div>
-      <div class="toolbar"><button id="export" disabled>결과 CSV 저장</button><button id="clear" disabled>비우기</button></div>
-      <p id="message" role="status" aria-live="polite">로그를 선택하면 결과가 표시됩니다.</p>
-      <ul id="issues" hidden></ul>
-      <details id="file-summary" hidden><summary>파일별 매칭·경기 기록</summary><div class="scroll"><table><thead><tr><th>파일</th><th>매칭 요청</th><th>매칭 오류 응답</th><th>확인된 경기 번호</th></tr></thead><tbody id="file-summary-rows"></tbody></table></div></details>
-    </section>
-    <section aria-labelledby="settings-title">
-      <div class="panel-head"><h2 id="settings-title">시뮬레이션 설정</h2></div>
-      <form class="toolbar" id="settings"><label for="k-factor">시즌 K값</label><input type="number" id="k-factor" min="1" step="1" required><button id="apply-k">K값 적용</button></form>
-      <p id="current-k" aria-live="polite"></p>
-      <p class="supporting">과거 로그는 해당 경기 시즌의 K값으로 대조하세요.</p>
-    </section>
-  </div>
-  <section class="results-section" aria-labelledby="result-title">
-    <div class="panel-head"><h2 id="result-title">경기별 검증 결과</h2></div>
-    <div id="totals" class="stats" aria-live="polite"></div>
-    <div id="player-summary" hidden><h3>참가자별 경기 요약</h3><p>이전 경기의 예상 검색값과 다음 참가 경기 시작값을 50점 단위로 환산한 검색값을 비교합니다. 차이는 다음 경기 검색 환산값에서 예상 검색값을 뺀 값입니다.</p><div id="player-summary-table" class="scroll" tabindex="0" aria-label="참가자별 경기 요약표"></div></div>
-    <div id="results"></div>
-    <p class="results-empty">경기 로그를 불러오면 참가자별 MMR과 검색값 대조 결과가 표시됩니다.</p>
-    <details class="rules"><summary>계산 및 대조 기준</summary>
-      <p>4인 AI 개인전은 최종 BP 순위로, 최대 3대3 AI 팀전은 최종 팀 승패로 상대별 결과를 정합니다. 18홀 종료를 확인한 경기에 상대별 절삭과 합산을 적용합니다.</p>
-      <p>매칭 검색은 MMR을 50점 단위로 절삭합니다. 예를 들어 2,183점은 2,150점, 2,219점은 2,200점으로 검색합니다. 종료값은 다음 로그의 시작 MMR 또는 직접 입력한 서버 실측값과 대조합니다.</p>
-      <p>로그 파일은 이 브라우저 안에서 처리됩니다.</p>
-    </details>
-  </section>
-  <section id="matching-history" aria-labelledby="matching-title" hidden>
-    <div class="panel-head"><h2 id="matching-title">매칭 시도 기록</h2></div>
-    <p>매칭 요청 당시의 유저 MMR과 배정된 고스트 sMMR을 확인합니다. 서버 응답에 <code>correction_mmr</code>이 기록되면 보정값을 함께 표시합니다. 재매칭으로 고스트가 해제된 경우에도 이전 배정이 표시됩니다.</p>
-    <div class="toolbar"><label for="attempt-filter">라운드 상태</label><select id="attempt-filter"><option value="all">전체</option><option value="pending">시작 미확인</option><option value="started">시작 확인</option></select><strong id="attempt-count" aria-live="polite"></strong></div>
-    <div id="attempt-results"></div>
-  </section>
-</div>
-<!-- HANDICAP_SECTION -->
-  <section id="handicap-panel" aria-labelledby="handicap-title" hidden>
-    <div class="panel-head"><div><span class="usage-badge usage-companion section-usage">동반자 배틀</span><h2 id="handicap-title">G핸디 사전 정산</h2><p>동반자 배틀의 핸디를 입력하면 정산 포인트를 바로 알려드려요</p></div><button id="hc-reset" class="quiet-button" type="button">초기화</button></div>
+  <header class="masthead"><h1>중국 배틀존 시뮬레이션 도구</h1><p>배틀 유형에 맞는 도구를 선택해 계산하고 검증하세요</p></header>
+  <div class="workspace"><aside class="tool-nav" aria-label="배틀 유형별 도구">
+  <div class="nav-group"><h2>동반자 배틀</h2><button type="button" data-tool="handicap" aria-pressed="true"><span>G핸디 사전 정산</span><small>플레이 전 핸디캡 포인트 계산</small></button></div>
+  <div class="nav-group"><h2>AI 배틀</h2><button type="button" data-tool="mmr" aria-pressed="false"><span>MMR 로그 검증</span><small>매칭 점수와 경기 결과 대조</small></button></div>
+</aside><div class="workspace-content">
+    <div id="handicap-panel" class="tool-page" aria-labelledby="handicap-title">
+  <header class="tool-heading"><h2 id="handicap-title">G핸디 사전 정산</h2><p>동반자 배틀 시작 전, 플레이어 또는 팀이 주고받을 포인트를 계산해요</p></header>
+  <div class="flow-stage input-stage">
+    <div class="stage-head"><h3>설정·입력</h3><button id="hc-reset" class="quiet-button" type="button">초기화</button></div>
+    <div class="field-label">대전 유형</div>
     <div class="toolbar mode-switch" aria-label="사전 정산 대전 유형"><button type="button" data-hc-mode="individual" aria-pressed="true">개인전</button><button type="button" data-hc-mode="team" aria-pressed="false">팀전</button></div>
-    <div id="hc-individual-panel">
-    <div class="hc-policy"><span>1타당 <strong>100P</strong></span><span>차이 총합 <strong>최대 9타</strong></span><span>소수점 <strong>0 방향 절삭</strong></span></div>
-    <div class="toolbar hc-controls"><div class="control-field"><label for="hc-count">참가 인원</label><select id="hc-count"><option value="2">2명</option><option value="3" selected>3명</option><option value="4">4명</option></select></div><div class="control-field"><label for="hc-example">예시 불러오기</label><select id="hc-example"><option value="mixed">음수·소수 핸디</option><option value="equal">전원 동일 핸디</option><option value="boundary">총합 9타 경계</option><option value="four">4인 비교</option></select></div><button id="hc-csv" class="download-button" type="button">CSV 저장</button></div>
-    <div id="hc-players" class="player-cards" aria-label="플레이어별 G핸디 입력과 정산 결과"></div>
-    <p id="hc-status" role="status" aria-live="polite"></p>
-    <div id="hc-output">
-      <div class="hc-totals"><div>총 수령<strong id="hc-received"></strong></div><div>총 지급<strong id="hc-paid"></strong></div><div class="total-net">전체 정산 합계<strong id="hc-net"></strong></div></div>
-      <p id="hc-balance" class="supporting"></p>
-      <h3>플레이어별 계산 풀이</h3><div id="hc-details" class="hc-details"></div>
-      <h3>상대별 핸디 차이</h3><p class="supporting">행의 플레이어 핸디에서 열의 상대 핸디를 뺀 값입니다. 상대별 차이에는 상한을 적용하지 않습니다.</p><div id="hc-matrix" class="scroll"></div>
+    <p class="input-guidance">G핸디 소수점은 0 방향으로 절삭해요. 1타당 100P, 차이 총합은 최대 9타까지 적용해요.</p>
+    <div id="hc-individual-input">
+      <div class="toolbar hc-controls"><div class="control-field"><label for="hc-count">참가 인원</label><select id="hc-count"><option value="2">2명</option><option value="3" selected>3명</option><option value="4">4명</option></select></div><div class="control-field"><label for="hc-example">예시 불러오기</label><select id="hc-example"><option value="mixed">음수·소수 핸디</option><option value="equal">전원 동일 핸디</option><option value="boundary">총합 9타 경계</option><option value="four">4인 비교</option></select></div></div>
+      <div id="hc-players" class="player-cards" aria-label="플레이어별 G핸디 입력"></div>
+      <p id="hc-status" role="status" aria-live="polite"></p>
     </div>
-    <details class="rules"><summary>적용 기준과 계산 예시</summary><p>본인 핸디는 G핸디를 먼저 절삭한 값입니다. 차이 총합 = Σ(본인 절삭 핸디 − 상대 절삭 핸디). 적용 타수 = max(-9, min(9, 차이 총합)). 사전 정산 포인트 = 적용 타수 × 100P.</p><p>예: -4.7 / 49 / -9.5 → -4 / 49 / -9. A의 차이 총합은 (-4 − 49) + (-4 − -9) = -48타이며, -9타를 적용해 -900P입니다.</p><p>기준: 2026.12.08 사용자 확인. 상한은 상대별이 아닌 플레이어별 차이 총합에 적용합니다. 개별 상한 적용 후 전체 합계가 0이 아니어도 재분배하지 않습니다. 이 결과는 사전 정산 포인트이며 경기 후 MMR 계산과는 별개입니다.</p></details>
-    </div>
-    <div id="hc-team-panel" hidden>
-      <div class="hc-policy"><span>1타당 <strong>100P</strong></span><span>팀 합산 차이 <strong>최대 9타</strong></span><span>팀 구성 <strong>2 : 2</strong></span></div>
-      <p class="supporting">2:2 팀전 기준입니다. 각 플레이어의 소수점을 0 방향으로 먼저 절삭합니다. 합산 G핸디가 낮은 팀에서 높은 팀으로 사전 정산합니다.</p>
-      <div class="toolbar hc-controls"><div class="control-field"><label for="hc-team-example">팀전 예시</label><select id="hc-team-example"><option value="normal">상한 이내</option><option value="capped">9타 초과</option><option value="tie">팀 합산 동점</option><option value="negative">음수·소수 핸디</option></select></div><button type="button" id="hc-team-csv" class="download-button">팀전 CSV 저장</button></div>
-      <div id="hc-team-players" class="player-cards team-player-cards" aria-label="팀별 G핸디 입력"></div>
+    <div id="hc-team-input" hidden>
+      <div class="toolbar hc-controls"><div class="control-field"><label for="hc-team-example">팀전 예시 · 2:2</label><select id="hc-team-example"><option value="normal">상한 이내</option><option value="capped">9타 초과</option><option value="tie">팀 합산 동점</option><option value="negative">음수·소수 핸디</option></select></div></div>
+      <div id="hc-team-players" class="team-input-groups" aria-label="팀별 G핸디 입력"></div>
       <p id="hc-team-status" role="status" aria-live="polite"></p>
-      <div id="hc-team-output">
-        <div class="hc-totals"><div>RED 합산 G핸디<strong id="hc-team-red"></strong></div><div>BLUE 합산 G핸디<strong id="hc-team-blue"></strong></div><div>적용 핸디 차이<strong id="hc-team-gap"></strong></div></div>
-        <div class="hc-rule"><strong id="hc-team-transfer"></strong></div>
-        <div class="scroll"><table><thead><tr><th scope="col">팀</th><th scope="col">팀 합산 G핸디</th><th scope="col">팀 사전 정산 포인트</th></tr></thead><tbody id="hc-team-results"></tbody></table></div>
-        <h3>팀전 계산 풀이</h3><div id="hc-team-details" class="hc-details"></div>
-        <p class="supporting">정산액은 팀 간 이동하는 포인트입니다. 팀원 개인별 배분은 이 계산에 포함하지 않습니다.</p>
-      </div>
-      <details class="rules"><summary>팀전 적용 기준</summary><p>팀 합산값 = 각 팀 플레이어의 절삭 G핸디 합계. 적용 핸디 차이 = min(9, |RED 합산 − BLUE 합산|). 정산액 = 적용 핸디 차이 × 100P. 양 팀 합산값이 같으면 정산은 0P입니다.</p><p>합산값이 낮은 팀은 정산액을 지급하고, 높은 팀은 같은 금액을 수령합니다. 양 팀의 정산 포인트 합계는 0P입니다.</p></details>
     </div>
-  </section>
+  </div>
+  <div id="hc-individual-panel">
+    <section class="flow-stage result-stage" aria-labelledby="hc-result-title">
+      <div class="stage-head"><div><h3 id="hc-result-title">정산 결과</h3><p>플레이어별 수령·지급 포인트</p></div><button id="hc-csv" class="download-button" type="button">결과 CSV 저장</button></div>
+      <div id="hc-output"><div id="hc-player-results" class="settlement-list"></div><div class="settlement-totals"><div>총 수령 <strong id="hc-received"></strong></div><div>총 지급 <strong id="hc-paid"></strong></div><div>전체 합계 <strong id="hc-net"></strong></div></div><p id="hc-balance" class="supporting"></p></div>
+      <p class="results-empty">모든 플레이어의 G핸디를 입력하면 정산 결과가 표시돼요</p>
+    </section>
+    <details class="flow-stage evidence-stage"><summary>상세 근거 <span>계산 풀이·상대별 차이·적용 기준</span></summary>
+      <h3>플레이어별 계산 풀이</h3><div id="hc-details" class="hc-details"></div>
+      <h3>상대별 핸디 차이</h3><p class="supporting">행의 플레이어에서 열의 상대 핸디를 뺀 값이에요. 상대별 차이에는 상한을 적용하지 않아요.</p><div id="hc-matrix" class="scroll"></div>
+      <h3>적용 기준</h3><p class="supporting">각 G핸디를 0 방향으로 절삭한 뒤, 본인 − 상대 차이를 모두 더해요. 플레이어별 총합에 ±9타 상한을 적용하고 100P를 곱해요. 양수는 수령, 음수는 지급이에요. 총합에 개별 상한을 적용하므로 전체 합계는 0이 아닐 수 있어요. 차이를 재분배하지 않아요.</p>
+    </details>
+  </div>
+  <div id="hc-team-panel" hidden>
+    <section class="flow-stage result-stage" aria-labelledby="hc-team-result-title">
+      <div class="stage-head"><div><h3 id="hc-team-result-title">정산 결과</h3><p>팀 합산 G핸디가 낮은 팀에서 높은 팀으로 지급해요</p></div><button type="button" id="hc-team-csv" class="download-button">결과 CSV 저장</button></div>
+      <div id="hc-team-output"><div class="transfer-summary"><strong id="hc-team-transfer"></strong></div><div class="scroll"><table><thead><tr><th scope="col">팀</th><th scope="col">팀 합산 G핸디</th><th scope="col">팀 사전 정산 포인트</th></tr></thead><tbody id="hc-team-results"></tbody></table></div><p class="supporting">팀 간 이동하는 포인트이며, 팀원 개인별 배분은 포함하지 않아요.</p></div>
+      <p class="results-empty">모든 팀원의 G핸디를 입력하면 팀 정산 결과가 표시돼요</p>
+    </section>
+    <details class="flow-stage evidence-stage"><summary>상세 근거 <span>팀 합산·차이·적용 기준</span></summary>
+      <div class="team-evidence-values"><span>RED 합산 <strong id="hc-team-red"></strong></span><span>BLUE 합산 <strong id="hc-team-blue"></strong></span><span>적용 차이 <strong id="hc-team-gap"></strong></span></div>
+      <div id="hc-team-details" class="hc-details"></div>
+      <h3>적용 기준</h3><p class="supporting">각 플레이어의 G핸디를 0 방향으로 절삭한 후 팀별로 합산해요. 팀 합산 차이의 절댓값에 최대 9타를 적용하고 100P를 곱해요. 합산값이 낮은 팀이 높은 팀에 지급해요. 양 팀 합산값이 같으면 정산은 0P예요.</p>
+    </details>
+  </div>
+</div>
 
+    <div id="mmr-panel" class="tool-page" aria-labelledby="mmr-title" hidden>
+  <header class="tool-heading"><h2 id="mmr-title">MMR 로그 검증</h2><p>AI 배틀의 경기 로그로 MMR 변화와 다음 매칭 점수를 대조해요</p></header>
+  <section class="flow-stage input-stage" aria-labelledby="load-title">
+    <div class="stage-head"><h3 id="load-title">설정·입력</h3><button id="clear" class="quiet-button" disabled>비우기</button></div>
+    <div class="drop" id="drop"><div class="toolbar"><input type="file" id="files" accept=".log,.txt" multiple aria-describedby="file-hint"><label class="file-label" for="files">로그 파일 선택</label><span id="file-hint" class="supporting">.log 또는 .txt 여러 개를 끌어다 놓을 수도 있어요</span></div></div>
+    <p id="message" role="status" aria-live="polite">로그를 선택하면 결과가 표시됩니다.</p><ul id="issues" hidden></ul>
+    <div class="k-setting-summary"><span id="current-k" aria-live="polite"></span><details class="advanced-settings"><summary>시즌 K값 변경</summary><h4 id="settings-title">해당 경기 시즌의 K값을 입력해 주세요</h4><form class="toolbar" id="settings"><label for="k-factor">시즌 K값</label><input type="number" id="k-factor" min="1" step="1" required><button id="apply-k">K값 적용</button></form></details></div>
+  </section>
+  <section class="flow-stage result-stage" aria-labelledby="result-title">
+    <div class="stage-head"><h3 id="result-title">검증 결과</h3><button id="export" class="download-button" disabled>결과 CSV 저장</button></div>
+    <div id="totals" class="stats" aria-live="polite"></div>
+    <div id="results"></div><p class="results-empty">로그를 불러오면 경기별 MMR과 검색값 대조 결과가 표시돼요</p>
+  </section>
+  <details class="flow-stage evidence-stage" id="mmr-evidence"><summary>상세 근거 <span>참가자 요약·매칭 기록·계산 기준</span></summary>
+    <details id="player-summary" hidden><summary>참가자별 경기 요약</summary><p class="supporting">예상 검색값과 다음 경기 시작값을 50점 단위로 환산해 비교해요.</p><div id="player-summary-table" class="scroll" tabindex="0" aria-label="참가자별 경기 요약표"></div></details>
+    <details id="file-summary" hidden><summary>파일별 매칭·경기 기록</summary><div class="scroll"><table><thead><tr><th>파일</th><th>매칭 요청</th><th>매칭 오류 응답</th><th>확인된 경기 번호</th></tr></thead><tbody id="file-summary-rows"></tbody></table></div></details>
+    <a id="jump-to-attempts" href="#matching-title" hidden>매칭 시도 기록 보기</a>
+    <details id="matching-history" aria-labelledby="matching-title" hidden><summary id="matching-title">매칭 시도 기록</summary><p class="supporting">요청 당시 유저 MMR과 고스트 sMMR, 서버 응답 보정값을 확인해요. 재매칭으로 해제된 고스트의 이전 배정도 표시해요.</p><div class="toolbar"><label for="attempt-filter">라운드 상태</label><select id="attempt-filter"><option value="all">전체</option><option value="pending">시작 미확인</option><option value="started">시작 확인</option></select><strong id="attempt-count" aria-live="polite"></strong></div><div id="attempt-results"></div></details>
+    <details class="rules"><summary>계산 및 대조 기준</summary><p>4인 AI 개인전은 최종 BP 순위로, 최대 3대3 AI 팀전은 최종 팀 승패로 상대별 결과를 정해요. 18홀 종료를 확인한 경기에 상대별 절삭과 합산을 적용해요.</p><p>매칭 검색은 MMR을 50점 단위로 절삭해요. 2,183점은 2,150점, 2,219점은 2,200점으로 검색해요. 종료값은 다음 로그의 시작 MMR 또는 직접 입력한 서버 실측값과 대조해요.</p><p>로그 파일은 이 브라우저 안에서 처리돼요.</p></details>
+  </details>
+</div>
+
+  </div></div>
 </main>
 <script id="analysis-core">
 'use strict';
@@ -1016,7 +1090,7 @@ function calculateTeamHandicap(red, blue) {
   let latest = null;
   const name = i => '플레이어 ' + String.fromCharCode(65 + i);
   function renderInputs() {
-    el('hc-players').innerHTML = Array.from({ length: Number(el('hc-count').value) }, (_, i) => `<article class="player-card"><div class="player-card-title"><span class="player-avatar" aria-hidden="true">${String.fromCharCode(65+i)}</span><h3>${name(i)}</h3></div><label class="handicap-field"><span>G핸디</span><input type="number" step="any" min="-1000000" max="1000000" required data-hc="${i}" aria-label="${name(i)} G핸디" value="${inputs[i]}"></label><dl class="player-breakdown"><div><dt>절삭 핸디</dt><dd data-result="${i}-handicap"></dd></div><div><dt>차이 총합</dt><dd data-result="${i}-total"></dd></div><div><dt>상한 적용</dt><dd data-result="${i}-applied"></dd></div></dl><div class="player-settlement"><span>사전 정산 포인트</span><strong data-result="${i}-points"></strong></div></article>`).join('');
+    el('hc-players').innerHTML = Array.from({ length: Number(el('hc-count').value) }, (_, i) => `<article class="player-card"><div class="player-card-title"><span class="player-avatar" aria-hidden="true">${String.fromCharCode(65+i)}</span><h4>${name(i)}</h4></div><label class="handicap-field"><span>G핸디</span><input type="number" step="any" min="-1000000" max="1000000" required data-hc="${i}" aria-label="${name(i)} G핸디" value="${inputs[i]}"></label></article>`).join('');
     renderResults();
   }
   function renderResults() {
@@ -1028,28 +1102,22 @@ function calculateTeamHandicap(red, blue) {
         return field.valueAsNumber;
       });
       latest = calculateHandicap(values);
-      latest.forEach((player, i) => {
-        for (const key of ['handicap', 'total', 'applied', 'points']) {
-          const cell = document.querySelector(`[data-result="${i}-${key}"]`);
-          cell.textContent = (key === 'handicap' ? fmt(player[key]) : sign(player[key])) + (key === 'points' ? 'P' : '타');
-          cell.className = key === 'points' ? player.points > 0 ? 'good' : player.points < 0 ? 'bad' : '' : '';
-        }
-      });
+      el('hc-player-results').innerHTML = latest.map((p,i)=>`<div class="settlement-row"><div class="settlement-person"><span class="player-avatar" aria-hidden="true">${String.fromCharCode(65+i)}</span><strong>${name(i)}</strong></div><div class="settlement-amount"><span>${p.points>0?'수령':p.points<0?'지급':'정산 없음'}</span><strong class="${p.points>0?'good':p.points<0?'bad':''}">${sign(p.points)}P</strong></div></div>`).join('');
       const received = latest.reduce((sum, p) => sum + Math.max(0, p.points), 0);
       const paid = latest.reduce((sum, p) => sum - Math.min(0, p.points), 0);
       el('hc-received').textContent = '+' + fmt(received) + 'P';
       el('hc-paid').textContent = (paid ? '−' : '') + fmt(paid) + 'P';
       el('hc-net').textContent = sign(received - paid) + 'P';
       el('hc-balance').textContent = received === paid ? '전체 수령과 지급이 일치합니다.' : '플레이어별 총합에 상한을 적용하여 전체 수령과 지급에 차이가 있습니다. 입력한 공식의 결과를 그대로 표시합니다.';
-      el('hc-details').innerHTML = latest.map((p, i) => `<div><strong>${name(i)}</strong><p>${p.differences.flatMap((difference, j) => difference === null ? [] : [`(${p.handicap} − ${latest[j].handicap < 0 ? '(' + latest[j].handicap + ')' : latest[j].handicap})`]).join(' + ')} = ${sign(p.total)}타</p><p>${Math.abs(p.total) > 9 ? '총합 상한 적용: ' : '적용 타수: '}${sign(p.applied)}타 × 100P = <strong>${sign(p.points)}P</strong></p></div>`).join('');
+      el('hc-details').innerHTML = latest.map((p, i) => `<div><strong>${name(i)}</strong><p>G핸디 ${p.input} → 절삭 ${p.handicap}타</p><p>${p.differences.flatMap((difference, j) => difference === null ? [] : [`(${p.handicap} − ${latest[j].handicap < 0 ? '(' + latest[j].handicap + ')' : latest[j].handicap})`]).join(' + ')} = ${sign(p.total)}타</p><p>${Math.abs(p.total) > 9 ? '총합 상한 적용: ' : '적용 타수: '}${sign(p.applied)}타 × 100P = <strong>${sign(p.points)}P</strong></p></div>`).join('');
       el('hc-matrix').innerHTML = `<table><thead><tr><th scope="col">본인 / 상대</th>${latest.map((_, i) => `<th scope="col">${name(i)}</th>`).join('')}<th scope="col">차이 총합</th></tr></thead><tbody>${latest.map((p, i) => `<tr><th scope="row">${name(i)}</th>${p.differences.map(d => `<td>${d === null ? '—' : sign(d)}</td>`).join('')}<td>${sign(p.total)}</td></tr>`).join('')}</tbody></table>`;
-      el('hc-status').textContent = '입력값 기준으로 계산했습니다. 양수: 수령 / 음수: 지급';
+      el('hc-status').textContent = '입력값을 바꾸면 아래 정산 결과에 바로 반영돼요';
       el('hc-status').className = 'supporting';
       el('hc-output').hidden = false;
       el('hc-csv').disabled = false;
     } catch (error) {
       latest = null;
-      document.querySelectorAll('[data-result]').forEach(cell => { cell.textContent = '—'; cell.className = ''; });
+      for(const id of ['hc-player-results','hc-details','hc-matrix']) el(id).innerHTML='';
       el('hc-output').hidden = true;
       el('hc-csv').disabled = true;
       el('hc-status').className = 'bad';
@@ -1086,20 +1154,20 @@ function calculateTeamHandicap(red, blue) {
       });
       teamResult = calculateTeamHandicap(values.slice(0,2), values.slice(2));
       const r = teamResult;
-      r.members.forEach((p,i) => { el('hc-team-trunc-' + i).textContent = fmt(p.handicap) + '타'; });
       el('hc-team-red').textContent = fmt(r.redTotal) + '타';
       el('hc-team-blue').textContent = fmt(r.blueTotal) + '타';
       el('hc-team-gap').textContent = fmt(r.applied) + '타';
       el('hc-team-transfer').textContent = r.amount === 0 ? '팀 합산 G핸디가 같아 사전 정산이 없습니다. 0P' : `${r.difference < 0 ? 'RED' : 'BLUE'}팀이 ${r.difference < 0 ? 'BLUE' : 'RED'}팀에 ${fmt(r.amount)}P 지급`;
       el('hc-team-results').innerHTML = [['RED',r.redTotal,r.redPoints],['BLUE',r.blueTotal,r.bluePoints]].map(([team,total,points])=>`<tr><th scope="row">${team}</th><td>${fmt(total)}타</td><td class="${points > 0 ? 'good' : points < 0 ? 'bad' : ''}">${sign(points)}P (${points > 0 ? '수령' : points < 0 ? '지급' : '정산 없음'})</td></tr>`).join('');
-      el('hc-team-details').innerHTML = `<div><strong>팀 합산</strong><p>RED: (${r.members[0].handicap}) + (${r.members[1].handicap}) = ${r.redTotal}타</p><p>BLUE: (${r.members[2].handicap}) + (${r.members[3].handicap}) = ${r.blueTotal}타</p></div><div><strong>핸디 차이 및 정산</strong><p>|(${r.redTotal}) − (${r.blueTotal})| = ${Math.abs(r.difference)}타</p><p>${Math.abs(r.difference)>9?'9타 상한 적용: ': '적용 차이: '}${r.applied}타 × 100P = ${fmt(r.amount)}P</p></div>`;
-      el('hc-team-status').textContent = '입력값 기준으로 계산했습니다. 양수: 수령 / 음수: 지급';
+      el('hc-team-details').innerHTML = `<div><strong>개인별 절삭 G핸디</strong>${r.members.map((p,i)=>`<p>${name(i)}: ${p.input} → ${p.handicap}타</p>`).join('')}</div><div><strong>팀 합산</strong><p>RED: (${r.members[0].handicap}) + (${r.members[1].handicap}) = ${r.redTotal}타</p><p>BLUE: (${r.members[2].handicap}) + (${r.members[3].handicap}) = ${r.blueTotal}타</p></div><div><strong>핸디 차이 및 정산</strong><p>|(${r.redTotal}) − (${r.blueTotal})| = ${Math.abs(r.difference)}타</p><p>${Math.abs(r.difference)>9?'9타 상한 적용: ': '적용 차이: '}${r.applied}타 × 100P = ${fmt(r.amount)}P</p></div>`;
+      el('hc-team-status').textContent = '입력값을 바꾸면 아래 팀 정산 결과에 바로 반영돼요';
       el('hc-team-status').className = 'supporting';
       el('hc-team-output').hidden = false;
       el('hc-team-csv').disabled = false;
     } catch(error) {
       teamResult = null;
-      for(let i=0;i<4;i++) el('hc-team-trunc-'+i).textContent='—';
+      for(const id of ['hc-team-red','hc-team-blue','hc-team-gap']) el(id).textContent='—';
+      el('hc-team-details').innerHTML='';
       el('hc-team-output').hidden = true;
       el('hc-team-csv').disabled = true;
       el('hc-team-status').className = 'bad';
@@ -1107,7 +1175,7 @@ function calculateTeamHandicap(red, blue) {
     }
   }
   function loadTeamExample(key) {
-    el('hc-team-players').innerHTML = teamExamples[key].map((value,i)=>`<article class="player-card"><div class="player-card-title"><span class="team-label ${i<2?'red-team':'blue-team'}">${i<2?'RED':'BLUE'}</span><h3>${name(i)}</h3></div><label class="handicap-field"><span>G핸디</span><input type="number" step="any" min="-1000000" max="1000000" required aria-label="${i<2?'RED':'BLUE'} ${name(i)} G핸디" value="${value}"></label><dl class="player-breakdown"><div><dt>절삭 핸디</dt><dd id="hc-team-trunc-${i}"></dd></div></dl></article>`).join('');
+    el('hc-team-players').innerHTML = ['RED','BLUE'].map((team,t)=>`<fieldset class="team-input-group ${t===0?'red-input-group':'blue-input-group'}"><legend>${team} 팀</legend><div class="team-members">${teamExamples[key].slice(t*2,t*2+2).map((value,j)=>{const i=t*2+j;return `<label class="handicap-field"><span>${name(i)} G핸디</span><input type="number" step="any" min="-1000000" max="1000000" required aria-label="${team} ${name(i)} G핸디" value="${value}"></label>`}).join('')}</div></fieldset>`).join('');
     renderTeam();
   }
   el('hc-team-players').addEventListener('input', renderTeam);
@@ -1121,12 +1189,15 @@ function calculateTeamHandicap(red, blue) {
   });
   document.querySelectorAll('[data-hc-mode]').forEach(button=>button.addEventListener('click',()=>{
     const team=button.dataset.hcMode==='team';
+    el('hc-individual-input').hidden=team;
+    el('hc-team-input').hidden=!team;
     el('hc-individual-panel').hidden=team;
     el('hc-team-panel').hidden=!team;
     document.querySelectorAll('[data-hc-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
   }));
   renderInputs();
   loadTeamExample('normal');
+  el('jump-to-attempts').addEventListener('click',()=>{el('mmr-evidence').open=true;el('matching-history').open=true;});
 })();
 
 </script>

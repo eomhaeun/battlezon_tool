@@ -96,3 +96,80 @@ summary{font-size:14px;color:#6b7684;font-weight:500;padding:4px 0}
 .usage-companion{background:#fff0ed;color:#a53626}
 .section-usage{margin-bottom:12px}
 .tool-context{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:0 0 20px;color:var(--muted);font-size:14px}
+
+/* Purpose → tool → input → result → evidence. */
+main{max-width:1440px}
+.workspace{display:grid;grid-template-columns:232px minmax(0,1fr);gap:32px;align-items:start}
+.workspace-content{min-width:0}
+.tool-nav{display:block;border:0;margin:0;padding:8px 0;position:sticky;top:24px}
+.nav-group+.nav-group{margin-top:32px}
+.nav-group h2{font-size:14px;line-height:1.6;color:var(--muted);font-weight:500;letter-spacing:0;margin:0 12px 8px}
+.tool-nav button,.tool-nav [aria-pressed=true]{display:flex;align-items:flex-start;gap:4px;min-height:72px;width:100%;border:0;border-radius:12px;padding:16px 12px;text-align:left;font-size:16px;color:var(--body);background:transparent}
+.tool-nav button small{font-size:12px;font-weight:400;color:var(--muted);line-height:1.6;white-space:normal}
+.tool-nav [aria-pressed=true]{background:#e7effb;color:#205eb1}
+.tool-nav [aria-pressed=true]::after{display:none}
+.tool-nav button:not(:disabled):hover{background:#eaf0f7;color:var(--ink)}
+.tool-page,#handicap-panel{background:transparent;padding:0;border:0}
+.tool-heading{margin:0 0 24px;padding:8px 0 0}
+.tool-heading h2{font-size:26px;margin:0 0 8px;line-height:1.4}
+.tool-heading p{font-size:15px;color:var(--muted);line-height:1.8}
+.flow-stage{background:white;border:0;border-radius:20px;padding:28px;margin:0 0 20px}
+.stage-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}
+.stage-head>div{min-width:0}
+.stage-head h3,#handicap-panel .stage-head h3{font-size:19px;font-weight:600;margin:0;line-height:1.4}
+.stage-head p{font-size:14px;color:var(--muted);margin-top:6px;line-height:1.7}
+.stage-head .download-button{flex-shrink:0;font-size:14px}
+.field-label{font-size:14px;color:var(--muted);margin-bottom:8px}
+.input-stage .mode-switch{margin:0 0 16px}
+.input-guidance{font-size:13px;color:var(--muted);line-height:1.8;margin-top:0}
+.input-stage .hc-controls{margin:20px 0;gap:16px}
+.player-cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,156px),1fr));gap:12px}
+.player-card{padding:16px;background:#f7f8fa;border:0;border-radius:16px}
+.player-card-title{margin-bottom:16px;gap:8px}
+.player-card-title h4{font-size:14px;font-weight:600;margin:0;color:#333d4b}
+.player-avatar{width:28px;height:28px;border-radius:8px;font-size:13px;background:#e9edf2}
+#handicap-panel .handicap-field input{height:56px;font-size:23px;background:white;border:1px solid #edf0f3;padding:12px;outline-offset:0}
+.handicap-field>span{font-size:13px;color:var(--muted)}
+#hc-status,#hc-team-status{margin-top:16px;font-size:13px}
+.settlement-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0;border-bottom:1px solid #f2f4f6}
+.settlement-row:first-child{padding-top:0}
+.settlement-person{display:flex;align-items:center;gap:12px;font-size:15px}
+.settlement-amount{display:flex;align-items:center;gap:16px;text-align:right;flex-shrink:0}
+.settlement-amount>span{font-size:13px;color:var(--muted)}
+.settlement-amount strong{font-size:25px;font-weight:700;line-height:1.6}
+.settlement-amount .good{color:var(--primary-blue)}.settlement-amount .bad{color:var(--primary-red)}
+.settlement-totals{display:flex;justify-content:space-between;gap:16px;background:#f7f8fa;border-radius:12px;padding:16px;margin:20px 0 12px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.settlement-totals strong{font-weight:600;color:var(--body);margin-left:8px}
+#hc-output:not([hidden])+.results-empty,#hc-team-output:not([hidden])+.results-empty{display:none}
+.result-stage .results-empty{font-size:14px;line-height:1.8;margin:0;padding:24px;background:#f7f8fa}
+.team-input-groups{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.team-input-group{min-width:0;margin:0;padding:20px;border:1px solid #edf0f3;border-radius:16px}
+.team-input-group legend{font-size:14px;font-weight:600;padding:0 8px}
+.red-input-group legend{color:#a53626}.blue-input-group legend{color:#205eb1}
+.red-input-group{border-top:3px solid var(--primary-red)}.blue-input-group{border-top:3px solid var(--primary-blue)}
+.team-members{display:grid;gap:16px}
+.transfer-summary{padding:20px;border-radius:16px;background:#eef5ff;color:#205eb1;font-size:20px;text-align:center;line-height:1.8}
+.team-evidence-values{display:flex;gap:12px 24px;flex-wrap:wrap;margin:24px 0 16px;font-size:14px;color:var(--muted)}
+.team-evidence-values strong{color:var(--body);margin-left:8px}
+.result-stage .supporting{font-size:13px;margin-top:12px;line-height:1.8}
+.evidence-stage>summary{font-size:16px;font-weight:600;color:#4e5968;padding:0}
+.evidence-stage>summary span{font-size:13px;font-weight:400;color:var(--muted);margin-left:12px;line-height:1.8}
+.evidence-stage[open]>summary{padding-bottom:20px;border-bottom:1px solid var(--line)}
+.evidence-stage h3,#handicap-panel .evidence-stage h3{font-size:16px;margin:24px 0 12px}
+.evidence-stage .hc-details{grid-template-columns:1fr;margin-top:12px}
+.evidence-stage .rules{margin-top:20px;padding-top:16px}
+.evidence-stage>details{margin-top:20px}
+.k-setting-summary{border-top:1px solid var(--line);padding-top:16px;margin-top:16px}
+#current-k{display:inline-block;border:0;padding:0;margin:0 24px 0 0;font-size:14px;line-height:1.8;color:var(--muted)}
+.advanced-settings{display:inline-block;margin:0;vertical-align:top}
+.advanced-settings summary{font-size:14px;color:#205eb1;font-weight:500;padding:0;line-height:1.8}
+.advanced-settings h4{font-size:14px;font-weight:500;margin:16px 0 0;color:var(--muted)}
+#settings{align-items:center;gap:12px}#settings label{flex-basis:auto}
+#message{border:0;margin-top:16px;padding:0;font-size:13px}
+#jump-to-attempts{display:inline-block;font-size:14px;margin-top:20px}
+#matching-history{margin-top:20px}
+.round{margin-top:16px;padding:20px;border-radius:16px}
+.flow-stage .scroll table{font-size:14px}
+@media(max-width:1100px){.workspace{grid-template-columns:200px minmax(0,1fr);gap:24px}.flow-stage{padding:24px}.tool-heading h2{font-size:24px}}
+@media(max-width:850px){main{padding:28px 24px 56px}.workspace{display:block}.tool-nav{position:static;display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:28px;padding:0}.nav-group+.nav-group{margin-top:0}.nav-group h2{font-size:13px;margin:0 8px 8px}.tool-nav button,.tool-nav [aria-pressed=true]{font-size:15px;padding:12px;min-height:72px}.tool-heading{padding-top:0}.tool-heading h2{font-size:24px}}
+@media(max-width:600px){main{padding:24px 16px 48px}.masthead{margin-bottom:24px}.masthead h1{font-size:22px}.tool-nav button small{font-size:12px}.flow-stage{padding:20px;border-radius:16px}.stage-head{gap:12px;margin-bottom:20px;align-items:flex-start}.stage-head .download-button{padding:10px 12px;min-height:40px;width:auto;margin:0;font-size:13px}.stage-head h3,#handicap-panel .stage-head h3{font-size:18px}.player-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.settlement-amount strong{font-size:23px}.settlement-amount{gap:12px}.settlement-totals{flex-direction:column;gap:8px}.settlement-totals>div{display:flex;justify-content:space-between}.evidence-stage>summary span{display:block;margin:4px 0 0 20px}.tool-heading p{font-size:14px}.team-input-groups{gap:12px}.team-input-group{padding:16px 12px}.team-members{gap:16px}.transfer-summary{font-size:18px}.team-input-group .handicap-field>span{font-size:12px}.tool-nav{gap:8px}.tool-nav button,.tool-nav [aria-pressed=true]{font-size:14px}.hc-controls .control-field{min-width:100px}.hc-controls .control-field label{font-size:13px}}

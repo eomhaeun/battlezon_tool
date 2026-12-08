@@ -4,7 +4,7 @@
 
 화면은 #f2f4f6 / #c9e2ff 바탕에 블루 primary #3082F5, 레드 primary #E85440을 사용합니다. 작은 글자는 읽기 쉬운 진한 계열 색상을 사용합니다. Noto Sans KR은 Google Fonts에서 불러오며, 인터넷 연결이 없으면 설치된 대체 글꼴로 표시합니다.
 
-메뉴와 화면 상단의 활용 위치 배지: G핸디 사전 정산은 동반자 배틀, MMR 로그 검증은 AI 배틀에서 사용합니다.
+상위 메뉴는 동반자 배틀 / AI 배틀로 구분합니다. 동반자 배틀에는 G핸디 사전 정산, AI 배틀에는 MMR 로그 검증을 배치합니다. 각 도구는 설정·입력 → 결과 → 상세 근거 순서로 표시합니다. CSV 저장은 결과 영역에서 제공합니다.
 
 ## G핸디 사전 정산
 
@@ -21,7 +21,7 @@
 
 ## 팀전 사전 정산
 
-G핸디 사전 정산 화면에서 팀전을 선택합니다. 2:2 팀전의 각 플레이어 G핸디를 0 방향으로 절삭한 후 팀별로 합산합니다.
+G핸디 사전 정산 화면에서 팀전을 선택합니다. RED·BLUE 팀별로 입력한 2:2 플레이어 G핸디를 0 방향으로 절삭한 후 팀별로 합산합니다.
 
 적용 차이 = min(9, |RED 합산 − BLUE 합산|). 정산액 = 적용 차이 × 100P.
 
@@ -31,7 +31,7 @@ G핸디 사전 정산 화면에서 팀전을 선택합니다. 2:2 팀전의 각 
 
 새 저장소 또는 기존 배포 저장소에 `index.html`을 올리세요. 이 파일 하나만으로 동작하며 외부 라이브러리가 필요 없습니다.
 
-GitHub 저장소의 Settings → Pages → Build and deployment에서 Deploy from a branch를 선택하고, 업로드한 브랜치와 /(root)를 지정합니다. 저장 후 GitHub가 표시하는 Pages 주소로 접속하세요. 현재 작업에서는 원격 저장소 업로드나 공개 배포를 실행하지 않았습니다.
+현재 배포 저장소는 https://github.com/eomhaeun/battlezon_tool 이며, 사이트 주소는 https://eomhaeun.github.io/battlezon_tool/ 입니다. main 브랜치의 루트 index.html을 갱신하면 기존 GitHub Pages 설정을 통해 자동 배포됩니다.
 
 ## 수정 및 검증
 
@@ -43,7 +43,7 @@ npm test
 npm run preview
 ```
 
-`handicap-section.html`, `handicap-script.js`, `design.css`를 수정하고 build를 실행하면 index.html에 반영됩니다. 기존 MMR 검증 기능은 index.html에 포함되어 있습니다. preview 주소는 http://127.0.0.1:4173 입니다.
+`handicap-section.html`, `mmr-section.html`, `handicap-script.js`, `design.css`를 수정하고 build를 실행하면 index.html에 반영됩니다. 기존 MMR 검증 기능은 index.html에 포함되어 있습니다. preview 주소는 http://127.0.0.1:4173 입니다.
 
 ## 디자인
 

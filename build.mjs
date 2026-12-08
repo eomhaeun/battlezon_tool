@@ -12,6 +12,8 @@ if (!html.includes('id="mmr-panel"')) {
 </style>`);
 }
 const section = readFileSync(new URL('./handicap-section.html', import.meta.url), 'utf8');
+html = html.replace(/<nav class="tool-nav"[\s\S]*?<\/nav>/, '<nav class="tool-nav" aria-label="계산 도구 선택"><button type="button" data-tool="mmr" aria-pressed="true"><span class="usage-badge usage-ai">AI 배틀</span><span>MMR 로그 검증</span></button><button type="button" data-tool="handicap" aria-pressed="false"><span class="usage-badge usage-companion">동반자 배틀</span><span>G핸디 사전 정산</span></button></nav>');
+html = html.replace(/<div id="mmr-panel">(?:\s*<p class="tool-context">[\s\S]*?<\/p>)?/, '<div id="mmr-panel">\n<p class="tool-context"><span class="usage-badge usage-ai">AI 배틀</span><span>AI 배틀의 MMR 매칭 점수를 검증해요</span></p>');
 const script = readFileSync(new URL('./handicap-script.js', import.meta.url), 'utf8');
 const design = readFileSync(new URL('./design.css', import.meta.url), 'utf8');
 html = html.replace(/\n<style id="design-refinement">[\s\S]*?<\/style>/, '');

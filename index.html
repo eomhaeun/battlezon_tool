@@ -3,26 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>중국 배틀존 MMR QA 검증</title>
+<title>중국 배틀존 시뮬레이션 도구</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
   color-scheme: light;
-  --paper: #f4f6f6;
+  --paper: #f2f4f6;
   --surface: #fff;
-  --raised: #f5f8f7;
-  --ink: #192522;
-  --body: #465650;
-  --muted: #53645d;
-  --line: #dce4e0;
-  --control: #909f98;
-  --accent: #09604a;
-  --good: #06533b;
-  --good-bg: #e2f3e9;
+  --raised: #f2f4f6;
+  --ink: #172b46;
+  --body: #40536b;
+  --muted: #53657b;
+  --line: #dae4ef;
+  --control: #8b9fb8;
+  --accent: #4593fc;
+  --accent-text: #205fae;
+  --good: #205fae;
+  --good-bg: #c9e2ff;
   --bad: #982b2a;
   --bad-bg: #fae9e7;
   --pending: #76500c;
-  --numbers: 'Cascadia Mono', Consolas, monospace;
-  font: 15px/1.55 'Malgun Gothic', 'Apple SD Gothic Neo', system-ui, sans-serif;
+  --numbers: 'Noto Sans KR', sans-serif;
+  font: 16px/1.6 'Noto Sans KR', 'Malgun Gothic', sans-serif;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -34,7 +38,7 @@ h2 { font-size: 1.25rem; font-weight: 600; line-height: 1.35; }
 h3 { font-size: 1.03rem; font-weight: 600; }
 p { color: var(--body); }
 p + p { margin-top: 8px; }
-a { color: var(--accent); text-underline-offset: 3px; }
+a { color: var(--accent-text); text-underline-offset: 3px; }
 :where(a, button, input, select, summary, [tabindex]):focus-visible,
 input[type=file]:focus-visible + .file-label { outline: 2px solid var(--accent); outline-offset: 3px; }
 
@@ -53,8 +57,8 @@ button, .file-label, input[type=number], select {
 button, .file-label { display: inline-flex; align-items: center; justify-content: center; padding: 8px 12px; font-size: .87rem; font-weight: 600; cursor: pointer; }
 button:not(:disabled):hover { background: var(--raised); }
 button:disabled { color: var(--muted); opacity: .62; cursor: default; }
-.file-label { background: var(--accent); border-color: var(--accent); color: #fff; padding-inline: 16px; }
-.file-label:hover { background: #084d3c; }
+.file-label { background: var(--accent); border-color: var(--accent); color: #102743; padding-inline: 16px; }
+.file-label:hover { background: var(--good-bg); }
 input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }
 input[type=number] { width: 96px; padding: 8px; font-variant-numeric: tabular-nums; }
 select { padding: 8px 12px; }
@@ -113,7 +117,7 @@ tbody tr:hover > * { background-color: var(--raised); }
 .mmr-cell .rollover-mismatch { background: var(--bad-bg); color: var(--bad); }
 .mmr-cell strong span { color: inherit; font-size: .8em; }
 details { margin-top: 12px; }
-summary { cursor: pointer; color: var(--accent); font-size: .87rem; font-weight: 600; }
+summary { cursor: pointer; color: var(--accent-text); font-size: .87rem; font-weight: 600; }
 summary:hover { text-decoration: underline; text-underline-offset: 3px; }
 details > p { margin-top: 8px; font-size: .87rem; }
 .attempt { padding: 12px; border: 1px solid var(--line); border-radius: 8px; }
@@ -130,11 +134,112 @@ details > p { margin-top: 8px; font-size: .87rem; }
   .masthead { padding-bottom: 16px; margin-bottom: 16px; }
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+.tool-nav{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}.tool-nav button{font-size:1rem;padding:10px 20px}.tool-nav [aria-pressed=true]{background:var(--accent);color:#102743;border-color:var(--accent)}
+[data-hc-mode][aria-pressed=true]{background:var(--good-bg);border-color:var(--accent);color:#173f70}button:not(:disabled):hover{background:var(--good-bg)}input[type=number]:focus,select:focus{border-color:var(--accent)}.hc-totals strong{color:var(--accent-text);font-variant-numeric:tabular-nums}
+#handicap-panel{font-size:16px}#handicap-panel th,#handicap-panel td,#handicap-panel .supporting{font-size:14px}#handicap-panel input{width:140px}#handicap-panel h2+p{margin-top:8px}#handicap-panel h3{margin-top:24px}.hc-rule{padding:16px;background:var(--good-bg);border-left:3px solid var(--accent);margin-bottom:20px}.hc-totals{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:24px 0 12px}.hc-totals>div,.hc-details>div{padding:16px;background:var(--raised);border:1px solid var(--line);border-radius:8px}.hc-totals strong{display:block;font:600 1.65rem/1.6 var(--numbers)}.hc-details{display:grid;gap:12px;margin-top:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}.hc-details p{margin-top:8px;overflow-wrap:anywhere}#hc-status{margin-top:12px}input[aria-invalid=true]{border-color:var(--bad)}@media(max-width:600px){.hc-totals{grid-template-columns:1fr}.tool-nav button{flex:1}}
+</style>
+<style id="design-refinement">
+/* Design refinement informed by unslop, Damir Sokolovsky (@heydamir), CC BY 4.0. */
+:root{--paper:#f2f4f6;--surface:#fff;--raised:#f7f8fa;--ink:#191f28;--body:#4e5968;--muted:#6b7684;--line:#edf0f3;--control:#e5e8eb;--accent:#4593fc;--accent-text:#2268c5;--good:#2268c5;--good-bg:#c9e2ff;line-height:1.6}
+body{font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+main{max-width:1200px;padding:48px 40px 80px}
+.masthead{padding:0;margin:0 0 28px;border:0}
+h1{font-size:28px;line-height:1.4;font-weight:700;letter-spacing:-.6px}
+.masthead p{margin-top:8px;font-size:15px;color:var(--muted)}
+h2{font-size:24px;line-height:1.4;font-weight:700;letter-spacing:-.4px}
+h3{font-size:18px;font-weight:600}
+.tool-nav{gap:28px;border-bottom:1px solid #dfe3e8;margin-bottom:32px}
+.tool-nav button,.tool-nav [aria-pressed=true]{position:relative;border:0;background:transparent;border-radius:0;padding:12px 0 16px;min-height:48px;color:var(--muted);font-size:17px;font-weight:600}
+.tool-nav [aria-pressed=true]{color:var(--ink)}
+.tool-nav [aria-pressed=true]::after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:3px;border-radius:4px;background:var(--accent)}
+.tool-nav button:not(:disabled):hover{background:transparent;color:var(--ink)}
+section{border:0;border-radius:24px;padding:32px}
+.panel-head{margin-bottom:24px;align-items:center;gap:16px}
+#handicap-panel{padding:36px 32px}
+#handicap-panel .panel-head p{font-size:15px;color:var(--muted);margin-top:8px}
+button,.file-label{border:0;background:#f2f4f6;border-radius:12px;min-height:44px;padding:12px 16px;font-size:14px;color:#4e5968;font-weight:600;transition:background-color 160ms ease-out,color 160ms ease-out,transform 160ms ease-out}
+button:not(:disabled):hover{background:#e9edf2}
+button:not(:disabled):active{transform:scale(.98)}
+button:disabled{opacity:.45}
+.quiet-button{background:transparent;color:var(--muted)}
+.file-label{background:#2268c5;color:#fff;font-weight:700;min-height:48px;padding:12px 20px}
+.file-label:hover{background:#1956aa;color:#fff}
+.mode-switch{display:flex;width:fit-content;background:#f2f4f6;padding:4px;gap:4px;border-radius:14px;margin:0 0 24px}
+.mode-switch button,.mode-switch [data-hc-mode][aria-pressed=true]{min-width:112px;min-height:44px;border:0;border-radius:10px;padding:8px 24px;font-size:15px;background:transparent;color:var(--muted)}
+.mode-switch [data-hc-mode][aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 2px 4px #191f280a}
+.hc-policy{display:flex;gap:12px 24px;flex-wrap:wrap;padding:16px 20px;border-radius:14px;background:#f5f9ff;color:var(--muted);font-size:14px;line-height:1.8}
+.hc-policy strong{font-weight:600;color:#3369a9;margin-left:4px}
+.hc-controls{margin:28px 0 20px;gap:16px;align-items:end}
+.control-field{display:flex;flex-direction:column;gap:8px;min-width:132px}
+.control-field label{font-size:14px;color:var(--muted)}
+select{min-height:48px;border:0;border-radius:12px;background-color:#f2f4f6;padding:12px 40px 12px 16px;color:#333d4b;font-size:15px;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238b95a1' stroke-width='1.6'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+.download-button{margin-left:auto;min-height:48px;background:#eaf3ff;color:var(--accent-text)}
+.download-button:not(:disabled):hover{background:#c9e2ff}
+.player-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px}
+.player-card{border:1px solid #edf0f3;border-radius:20px;padding:24px;min-width:0;background:#fff;transition:border-color 160ms ease-out}
+.player-card:focus-within{border-color:#4593fc}
+.player-card-title{display:flex;align-items:center;gap:10px;margin-bottom:24px}
+.player-avatar{display:grid;place-items:center;background:#f2f4f6;border-radius:12px;width:36px;height:36px;font-size:15px;font-weight:600;color:#6b7684;flex-shrink:0}
+#handicap-panel .player-card h3{font-size:16px;margin:0;letter-spacing:0}
+.handicap-field{display:flex;flex-direction:column;gap:8px}
+.handicap-field>span{font-size:13px;color:var(--muted)}
+#handicap-panel .handicap-field input{width:100%;min-width:0;height:64px;border:1px solid transparent;border-radius:12px;background:#f2f4f6;padding:12px 16px;font-size:26px;font-weight:600;color:#333d4b;font-variant-numeric:tabular-nums;transition:background-color 160ms ease-out,border-color 160ms ease-out}
+#handicap-panel .handicap-field input:focus{background:white;border-color:var(--accent);outline:3px solid #4593fc24;outline-offset:0}
+#handicap-panel input[aria-invalid=true]{border-color:var(--bad)}
+.player-breakdown{margin:20px 0 0;font-size:14px}
+.player-breakdown>div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 0}
+.player-breakdown dt{color:var(--muted)}
+.player-breakdown dd{margin:0;font-weight:500;color:#4e5968}
+.player-settlement{border-top:1px solid var(--line);padding-top:20px;margin-top:20px;display:flex;flex-direction:column;gap:4px}
+.player-settlement>span{font-size:13px;color:var(--muted)}
+.player-settlement strong{font-size:30px;line-height:1.5;letter-spacing:-.5px;font-weight:700}
+.player-settlement .bad{color:#c85353}
+.player-settlement .good{color:#2268c5}
+#hc-status,#hc-team-status{margin:16px 0 0;font-size:13px;color:var(--muted)}
+#hc-status.bad,#hc-team-status.bad{color:var(--bad)}
+.hc-totals{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:0;background:#f7f8fa;border-radius:20px;padding:24px 8px;margin:28px 0 16px}
+.hc-totals>div{background:transparent;border:0;border-radius:0;padding:0 24px;font-size:14px;color:var(--muted);min-width:0}
+.hc-totals>div+div{border-left:1px solid #e5e8eb}
+.hc-totals strong{font-size:28px;font-weight:700;line-height:1.6;letter-spacing:-.5px;color:#333d4b;margin-top:4px;overflow-wrap:anywhere}
+.hc-totals .total-net strong{color:var(--accent-text)}
+#hc-balance{font-size:13px;line-height:1.7;padding:0 4px;color:var(--muted)}
+#handicap-panel h3{margin-top:36px;margin-bottom:12px}
+.hc-details{margin-top:16px;gap:12px}
+.hc-details>div{padding:20px 24px;background:#f7f8fa;border:0;border-radius:16px;font-size:14px;line-height:1.8}
+.hc-details>div>strong{font-size:15px;color:#333d4b;font-weight:600}
+.hc-details p{color:var(--muted);margin-top:8px}
+.hc-details p strong{color:#333d4b;font-weight:600}
+.scroll{border:0;border-radius:16px;margin-top:16px}
+th,td{padding:16px;border-bottom:1px solid #f2f4f6}
+th{background:#f7f8fa;font-weight:500;color:var(--muted)}
+td{color:#4e5968}
+tbody tr:hover>*{background:#f9fafb}
+.rules{margin-top:32px;padding-top:24px;border-top:1px solid var(--line)}
+summary{font-size:14px;color:#6b7684;font-weight:500;padding:4px 0}
+.rules p{font-size:14px;color:var(--muted);line-height:1.9}
+.team-player-cards{grid-template-columns:repeat(4,minmax(0,1fr))}
+.team-label{font-size:12px;font-weight:600;padding:4px 8px;border-radius:8px;letter-spacing:0}
+.red-team{background:#fff0f0;color:#bc5454}.blue-team{background:#eaf3ff;color:#2268c5}
+#hc-team-output .hc-rule{background:#eaf3ff;border:0;border-radius:20px;padding:28px;text-align:center;color:#2268c5;font-size:22px;line-height:1.6;margin:24px 0}
+.drop{border:0;border-radius:16px;padding:24px;background:#f7f8fa}
+.round{border-radius:20px;padding:24px;border-color:#edf0f3}
+.stats{border:0;gap:8px;background:none;border-radius:16px}
+.stat{border-radius:12px;padding:16px}
+.results-empty{padding:28px;border-radius:16px;color:var(--muted)}
+:where(a,button,input,select,summary):focus-visible{outline:3px solid #4593fc65;outline-offset:3px}
+@media(max-width:1000px){.team-player-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.player-card{padding:20px}.player-settlement strong{font-size:28px}}
+@media(max-width:700px){main{padding:28px 20px 56px}h1{font-size:24px}h2{font-size:22px}.masthead p{font-size:14px}.tool-nav{gap:24px;margin-bottom:24px}.tool-nav button{flex:none;font-size:15px}section,#handicap-panel{padding:24px;border-radius:20px}.panel-head{align-items:start}.mode-switch{width:100%}.mode-switch button{flex:1;min-width:0}.hc-policy{gap:4px 16px;padding:16px;font-size:13px}.hc-controls{gap:12px}.control-field{flex:1;min-width:100px}.control-field select{width:100%}.download-button{margin-left:0}.player-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.hc-totals{padding:20px 0}.hc-totals>div{padding:0 16px;font-size:13px}.hc-totals strong{font-size:22px}.hc-details{grid-template-columns:1fr}#hc-team-output .hc-rule{font-size:19px;padding:24px}}
+@media(max-width:460px){main{padding:24px 16px 48px}h1{font-size:22px}.tool-nav{gap:20px}section,#handicap-panel{padding:20px}.player-cards{grid-template-columns:1fr}.team-player-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.team-player-cards .player-card{padding:16px}.team-player-cards .player-card-title{flex-wrap:wrap;gap:8px;margin-bottom:16px}#handicap-panel .team-player-cards .handicap-field input{padding:12px;font-size:24px}.hc-totals{grid-template-columns:1fr;gap:16px;padding:20px}.hc-totals>div{display:flex;align-items:center;justify-content:space-between;padding:0;gap:12px}.hc-totals>div+div{border-left:0}.hc-totals strong{font-size:24px;margin:0}.hc-totals .total-net{border-top:1px solid #e5e8eb;padding-top:16px}.quiet-button{padding:8px;min-height:36px}.panel-head{gap:8px}.panel-head>div{flex:1}.hc-controls .download-button{width:100%;margin-top:4px}}
+@media(prefers-reduced-motion:reduce){button,.file-label,.player-card,.handicap-field input{transition:none}button:not(:disabled):active{transform:none}}
+
 </style>
 </head>
 <body>
 <main>
-  <header class="masthead"><h1>중국 배틀존 MMR QA 검증</h1><p>AI 개인전과 팀전의 종료 MMR을 계산하고 다음 로그의 MMR과 대조합니다.</p></header>
+  <header class="masthead"><h1>중국 배틀존 시뮬레이션 도구</h1><p>경기 로그의 MMR 검증과 G핸디 사전 정산 계산을 한곳에서 확인합니다.</p></header>
+<nav class="tool-nav" aria-label="계산 도구 선택"><button type="button" data-tool="mmr" aria-pressed="true">MMR 로그 검증</button><button type="button" data-tool="handicap" aria-pressed="false">G핸디 사전 정산</button></nav>
+<div id="mmr-panel">
   <div class="setup-grid">
     <section aria-labelledby="load-title">
       <div class="panel-head"><h2 id="load-title">로그 불러오기</h2><a id="jump-to-attempts" href="#matching-title" hidden>매칭 시도 기록 보기</a></div>
@@ -171,6 +276,41 @@ details > p { margin-top: 8px; font-size: .87rem; }
     <div class="toolbar"><label for="attempt-filter">라운드 상태</label><select id="attempt-filter"><option value="all">전체</option><option value="pending">시작 미확인</option><option value="started">시작 확인</option></select><strong id="attempt-count" aria-live="polite"></strong></div>
     <div id="attempt-results"></div>
   </section>
+</div>
+<!-- HANDICAP_SECTION -->
+  <section id="handicap-panel" aria-labelledby="handicap-title" hidden>
+    <div class="panel-head"><div><h2 id="handicap-title">G핸디 사전 정산</h2><p>핸디를 입력하면 정산 포인트를 바로 알려드려요</p></div><button id="hc-reset" class="quiet-button" type="button">초기화</button></div>
+    <div class="toolbar mode-switch" aria-label="사전 정산 대전 유형"><button type="button" data-hc-mode="individual" aria-pressed="true">개인전</button><button type="button" data-hc-mode="team" aria-pressed="false">팀전</button></div>
+    <div id="hc-individual-panel">
+    <div class="hc-policy"><span>1타당 <strong>100P</strong></span><span>차이 총합 <strong>최대 9타</strong></span><span>소수점 <strong>0 방향 절삭</strong></span></div>
+    <div class="toolbar hc-controls"><div class="control-field"><label for="hc-count">참가 인원</label><select id="hc-count"><option value="2">2명</option><option value="3" selected>3명</option><option value="4">4명</option></select></div><div class="control-field"><label for="hc-example">예시 불러오기</label><select id="hc-example"><option value="mixed">음수·소수 핸디</option><option value="equal">전원 동일 핸디</option><option value="boundary">총합 9타 경계</option><option value="four">4인 비교</option></select></div><button id="hc-csv" class="download-button" type="button">CSV 저장</button></div>
+    <div id="hc-players" class="player-cards" aria-label="플레이어별 G핸디 입력과 정산 결과"></div>
+    <p id="hc-status" role="status" aria-live="polite"></p>
+    <div id="hc-output">
+      <div class="hc-totals"><div>총 수령<strong id="hc-received"></strong></div><div>총 지급<strong id="hc-paid"></strong></div><div class="total-net">전체 정산 합계<strong id="hc-net"></strong></div></div>
+      <p id="hc-balance" class="supporting"></p>
+      <h3>플레이어별 계산 풀이</h3><div id="hc-details" class="hc-details"></div>
+      <h3>상대별 핸디 차이</h3><p class="supporting">행의 플레이어 핸디에서 열의 상대 핸디를 뺀 값입니다. 상대별 차이에는 상한을 적용하지 않습니다.</p><div id="hc-matrix" class="scroll"></div>
+    </div>
+    <details class="rules"><summary>적용 기준과 계산 예시</summary><p>본인 핸디는 G핸디를 먼저 절삭한 값입니다. 차이 총합 = Σ(본인 절삭 핸디 − 상대 절삭 핸디). 적용 타수 = max(-9, min(9, 차이 총합)). 사전 정산 포인트 = 적용 타수 × 100P.</p><p>예: -4.7 / 49 / -9.5 → -4 / 49 / -9. A의 차이 총합은 (-4 − 49) + (-4 − -9) = -48타이며, -9타를 적용해 -900P입니다.</p><p>기준: 2026.12.08 사용자 확인. 상한은 상대별이 아닌 플레이어별 차이 총합에 적용합니다. 개별 상한 적용 후 전체 합계가 0이 아니어도 재분배하지 않습니다. 이 결과는 사전 정산 포인트이며 경기 후 MMR 계산과는 별개입니다.</p></details>
+    </div>
+    <div id="hc-team-panel" hidden>
+      <div class="hc-policy"><span>1타당 <strong>100P</strong></span><span>팀 합산 차이 <strong>최대 9타</strong></span><span>팀 구성 <strong>2 : 2</strong></span></div>
+      <p class="supporting">2:2 팀전 기준입니다. 각 플레이어의 소수점을 0 방향으로 먼저 절삭합니다. 합산 G핸디가 낮은 팀에서 높은 팀으로 사전 정산합니다.</p>
+      <div class="toolbar hc-controls"><div class="control-field"><label for="hc-team-example">팀전 예시</label><select id="hc-team-example"><option value="normal">상한 이내</option><option value="capped">9타 초과</option><option value="tie">팀 합산 동점</option><option value="negative">음수·소수 핸디</option></select></div><button type="button" id="hc-team-csv" class="download-button">팀전 CSV 저장</button></div>
+      <div id="hc-team-players" class="player-cards team-player-cards" aria-label="팀별 G핸디 입력"></div>
+      <p id="hc-team-status" role="status" aria-live="polite"></p>
+      <div id="hc-team-output">
+        <div class="hc-totals"><div>RED 합산 G핸디<strong id="hc-team-red"></strong></div><div>BLUE 합산 G핸디<strong id="hc-team-blue"></strong></div><div>적용 핸디 차이<strong id="hc-team-gap"></strong></div></div>
+        <div class="hc-rule"><strong id="hc-team-transfer"></strong></div>
+        <div class="scroll"><table><thead><tr><th scope="col">팀</th><th scope="col">팀 합산 G핸디</th><th scope="col">팀 사전 정산 포인트</th></tr></thead><tbody id="hc-team-results"></tbody></table></div>
+        <h3>팀전 계산 풀이</h3><div id="hc-team-details" class="hc-details"></div>
+        <p class="supporting">정산액은 팀 간 이동하는 포인트입니다. 팀원 개인별 배분은 이 계산에 포함하지 않습니다.</p>
+      </div>
+      <details class="rules"><summary>팀전 적용 기준</summary><p>팀 합산값 = 각 팀 플레이어의 절삭 G핸디 합계. 적용 핸디 차이 = min(9, |RED 합산 − BLUE 합산|). 정산액 = 적용 핸디 차이 × 100P. 양 팀 합산값이 같으면 정산은 0P입니다.</p><p>합산값이 낮은 팀은 정산액을 지급하고, 높은 팀은 같은 금액을 수령합니다. 양 팀의 정산 포인트 합계는 0P입니다.</p></details>
+    </div>
+  </section>
+
 </main>
 <script id="analysis-core">
 'use strict';
@@ -832,6 +972,156 @@ byId('results').addEventListener('change', event => {
   renderTotals();
 });
 render();
+</script>
+<!-- HANDICAP_SCRIPT -->
+<script id="handicap-core">
+/* Embedded into index.html so the delivered tool also works offline. */
+function calculateHandicap(values) {
+  if (!Array.isArray(values) || values.length < 2 || values.length > 4) throw new Error('참가 인원은 2~4명이어야 합니다.');
+  const handicaps = values.map(value => {
+    if (typeof value !== 'number' || !Number.isFinite(value) || Math.abs(value) > 1000000) throw new Error('G핸디는 -1,000,000~1,000,000 사이의 숫자로 입력해 주세요.');
+    return Math.trunc(value) || 0;
+  });
+  return handicaps.map((handicap, i) => {
+    const differences = handicaps.map((other, j) => i === j ? null : handicap - other);
+    const total = differences.reduce((sum, difference) => sum + (difference ?? 0), 0);
+    const applied = Math.max(-9, Math.min(9, total));
+    return { input: values[i], handicap, differences, total, applied, points: applied * 100 };
+  });
+}
+function calculateTeamHandicap(red, blue) {
+  if (!Array.isArray(red) || !Array.isArray(blue) || red.length !== 2 || blue.length !== 2) throw new Error('팀전은 각 팀 2명의 G핸디를 입력해 주세요.');
+  const members = calculateHandicap([...red, ...blue]);
+  const redTotal = members[0].handicap + members[1].handicap;
+  const blueTotal = members[2].handicap + members[3].handicap;
+  const difference = redTotal - blueTotal;
+  const applied = Math.min(9, Math.abs(difference));
+  const amount = applied * 100;
+  const redPoints = Math.sign(difference) * amount || 0;
+  return { members, redTotal, blueTotal, difference, applied, amount, redPoints, bluePoints: -redPoints || 0 };
+}
+(() => {
+  const el = id => document.getElementById(id);
+  const fmt = value => value.toLocaleString('ko-KR');
+  const sign = value => (value > 0 ? '+' : '') + fmt(value);
+  const examples = { mixed: [-4.7, 49, -9.5], equal: [18, 18, 18], boundary: [0, 3, 6], four: [-2.8, 0.9, 4.7, 9.1] };
+  let inputs = [...examples.mixed, 18];
+  let latest = null;
+  const name = i => '플레이어 ' + String.fromCharCode(65 + i);
+  function renderInputs() {
+    el('hc-players').innerHTML = Array.from({ length: Number(el('hc-count').value) }, (_, i) => `<article class="player-card"><div class="player-card-title"><span class="player-avatar" aria-hidden="true">${String.fromCharCode(65+i)}</span><h3>${name(i)}</h3></div><label class="handicap-field"><span>G핸디</span><input type="number" step="any" min="-1000000" max="1000000" required data-hc="${i}" aria-label="${name(i)} G핸디" value="${inputs[i]}"></label><dl class="player-breakdown"><div><dt>절삭 핸디</dt><dd data-result="${i}-handicap"></dd></div><div><dt>차이 총합</dt><dd data-result="${i}-total"></dd></div><div><dt>상한 적용</dt><dd data-result="${i}-applied"></dd></div></dl><div class="player-settlement"><span>사전 정산 포인트</span><strong data-result="${i}-points"></strong></div></article>`).join('');
+    renderResults();
+  }
+  function renderResults() {
+    try {
+      const fields = [...el('hc-players').querySelectorAll('input')];
+      fields.forEach(field => field.removeAttribute('aria-invalid'));
+      const values = fields.map(field => {
+        if (!field.validity.valid || !Number.isFinite(field.valueAsNumber)) { field.setAttribute('aria-invalid', 'true'); throw new Error('모든 플레이어의 G핸디에 유효한 숫자를 입력해 주세요.'); }
+        return field.valueAsNumber;
+      });
+      latest = calculateHandicap(values);
+      latest.forEach((player, i) => {
+        for (const key of ['handicap', 'total', 'applied', 'points']) {
+          const cell = document.querySelector(`[data-result="${i}-${key}"]`);
+          cell.textContent = (key === 'handicap' ? fmt(player[key]) : sign(player[key])) + (key === 'points' ? 'P' : '타');
+          cell.className = key === 'points' ? player.points > 0 ? 'good' : player.points < 0 ? 'bad' : '' : '';
+        }
+      });
+      const received = latest.reduce((sum, p) => sum + Math.max(0, p.points), 0);
+      const paid = latest.reduce((sum, p) => sum - Math.min(0, p.points), 0);
+      el('hc-received').textContent = '+' + fmt(received) + 'P';
+      el('hc-paid').textContent = (paid ? '−' : '') + fmt(paid) + 'P';
+      el('hc-net').textContent = sign(received - paid) + 'P';
+      el('hc-balance').textContent = received === paid ? '전체 수령과 지급이 일치합니다.' : '플레이어별 총합에 상한을 적용하여 전체 수령과 지급에 차이가 있습니다. 입력한 공식의 결과를 그대로 표시합니다.';
+      el('hc-details').innerHTML = latest.map((p, i) => `<div><strong>${name(i)}</strong><p>${p.differences.flatMap((difference, j) => difference === null ? [] : [`(${p.handicap} − ${latest[j].handicap < 0 ? '(' + latest[j].handicap + ')' : latest[j].handicap})`]).join(' + ')} = ${sign(p.total)}타</p><p>${Math.abs(p.total) > 9 ? '총합 상한 적용: ' : '적용 타수: '}${sign(p.applied)}타 × 100P = <strong>${sign(p.points)}P</strong></p></div>`).join('');
+      el('hc-matrix').innerHTML = `<table><thead><tr><th scope="col">본인 / 상대</th>${latest.map((_, i) => `<th scope="col">${name(i)}</th>`).join('')}<th scope="col">차이 총합</th></tr></thead><tbody>${latest.map((p, i) => `<tr><th scope="row">${name(i)}</th>${p.differences.map(d => `<td>${d === null ? '—' : sign(d)}</td>`).join('')}<td>${sign(p.total)}</td></tr>`).join('')}</tbody></table>`;
+      el('hc-status').textContent = '입력값 기준으로 계산했습니다. 양수: 수령 / 음수: 지급';
+      el('hc-status').className = 'supporting';
+      el('hc-output').hidden = false;
+      el('hc-csv').disabled = false;
+    } catch (error) {
+      latest = null;
+      document.querySelectorAll('[data-result]').forEach(cell => { cell.textContent = '—'; cell.className = ''; });
+      el('hc-output').hidden = true;
+      el('hc-csv').disabled = true;
+      el('hc-status').className = 'bad';
+      el('hc-status').textContent = error.message;
+    }
+  }
+  el('hc-players').addEventListener('input', event => { if (event.target.matches('[data-hc]')) { inputs[Number(event.target.dataset.hc)] = event.target.value; renderResults(); } });
+  el('hc-count').addEventListener('change', renderInputs);
+  function loadExample(key) { const values = examples[key]; inputs = [...values, ...Array(4 - values.length).fill(18)]; el('hc-count').value = values.length; renderInputs(); }
+  el('hc-example').addEventListener('change', event => loadExample(event.target.value));
+  el('hc-reset').addEventListener('click', () => { el('hc-example').value = 'mixed'; loadExample('mixed'); el('hc-team-example').value = 'normal'; loadTeamExample('normal'); });
+  el('hc-csv').addEventListener('click', () => {
+    if (!latest) return;
+    const rows = [['플레이어','입력G핸디','절삭G핸디','차이총합','상한적용타수','사전정산P'], ...latest.map((p, i) => [name(i), p.input, p.handicap, p.total, p.applied, p.points]), ['전체 합계','','','','',latest.reduce((sum, p) => sum + p.points, 0)], ['기준','소수점 0방향 절삭 / 플레이어별 차이 총합 ±9타 상한 / 100P']];
+    const csv = '\ufeff' + rows.map(row => row.map(v => '"' + String(v).replaceAll('"','""') + '"').join(',')).join('\r\n');
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    const link = document.createElement('a'); link.href = url; link.download = 'G핸디_사전정산.csv'; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  document.querySelectorAll('[data-tool]').forEach(button => button.addEventListener('click', () => {
+    const handicap = button.dataset.tool === 'handicap';
+    el('mmr-panel').hidden = handicap;
+    el('handicap-panel').hidden = !handicap;
+    document.querySelectorAll('[data-tool]').forEach(tab => tab.setAttribute('aria-pressed', String(tab === button)));
+  }));
+  const teamExamples = { normal: [1, 3, 4, 6], capped: [0, 2, 12, 18], tie: [1, 7, 3, 5], negative: [-4.7, -2.8, -1.5, 0.9] };
+  let teamResult = null;
+  function renderTeam() {
+    try {
+      const fields = [...el('hc-team-players').querySelectorAll('input')];
+      fields.forEach(field => field.removeAttribute('aria-invalid'));
+      const values = fields.map(field => {
+        if (!field.validity.valid || !Number.isFinite(field.valueAsNumber)) { field.setAttribute('aria-invalid','true'); throw new Error('모든 팀원의 G핸디에 유효한 숫자를 입력해 주세요.'); }
+        return field.valueAsNumber;
+      });
+      teamResult = calculateTeamHandicap(values.slice(0,2), values.slice(2));
+      const r = teamResult;
+      r.members.forEach((p,i) => { el('hc-team-trunc-' + i).textContent = fmt(p.handicap) + '타'; });
+      el('hc-team-red').textContent = fmt(r.redTotal) + '타';
+      el('hc-team-blue').textContent = fmt(r.blueTotal) + '타';
+      el('hc-team-gap').textContent = fmt(r.applied) + '타';
+      el('hc-team-transfer').textContent = r.amount === 0 ? '팀 합산 G핸디가 같아 사전 정산이 없습니다. 0P' : `${r.difference < 0 ? 'RED' : 'BLUE'}팀이 ${r.difference < 0 ? 'BLUE' : 'RED'}팀에 ${fmt(r.amount)}P 지급`;
+      el('hc-team-results').innerHTML = [['RED',r.redTotal,r.redPoints],['BLUE',r.blueTotal,r.bluePoints]].map(([team,total,points])=>`<tr><th scope="row">${team}</th><td>${fmt(total)}타</td><td class="${points > 0 ? 'good' : points < 0 ? 'bad' : ''}">${sign(points)}P (${points > 0 ? '수령' : points < 0 ? '지급' : '정산 없음'})</td></tr>`).join('');
+      el('hc-team-details').innerHTML = `<div><strong>팀 합산</strong><p>RED: (${r.members[0].handicap}) + (${r.members[1].handicap}) = ${r.redTotal}타</p><p>BLUE: (${r.members[2].handicap}) + (${r.members[3].handicap}) = ${r.blueTotal}타</p></div><div><strong>핸디 차이 및 정산</strong><p>|(${r.redTotal}) − (${r.blueTotal})| = ${Math.abs(r.difference)}타</p><p>${Math.abs(r.difference)>9?'9타 상한 적용: ': '적용 차이: '}${r.applied}타 × 100P = ${fmt(r.amount)}P</p></div>`;
+      el('hc-team-status').textContent = '입력값 기준으로 계산했습니다. 양수: 수령 / 음수: 지급';
+      el('hc-team-status').className = 'supporting';
+      el('hc-team-output').hidden = false;
+      el('hc-team-csv').disabled = false;
+    } catch(error) {
+      teamResult = null;
+      for(let i=0;i<4;i++) el('hc-team-trunc-'+i).textContent='—';
+      el('hc-team-output').hidden = true;
+      el('hc-team-csv').disabled = true;
+      el('hc-team-status').className = 'bad';
+      el('hc-team-status').textContent = error.message;
+    }
+  }
+  function loadTeamExample(key) {
+    el('hc-team-players').innerHTML = teamExamples[key].map((value,i)=>`<article class="player-card"><div class="player-card-title"><span class="team-label ${i<2?'red-team':'blue-team'}">${i<2?'RED':'BLUE'}</span><h3>${name(i)}</h3></div><label class="handicap-field"><span>G핸디</span><input type="number" step="any" min="-1000000" max="1000000" required aria-label="${i<2?'RED':'BLUE'} ${name(i)} G핸디" value="${value}"></label><dl class="player-breakdown"><div><dt>절삭 핸디</dt><dd id="hc-team-trunc-${i}"></dd></div></dl></article>`).join('');
+    renderTeam();
+  }
+  el('hc-team-players').addEventListener('input', renderTeam);
+  el('hc-team-example').addEventListener('change', e=>loadTeamExample(e.target.value));
+  el('hc-team-csv').addEventListener('click',()=>{
+    if(!teamResult) return;
+    const r=teamResult;
+    const rows=[['팀','플레이어','입력G핸디','절삭G핸디'],...r.members.map((p,i)=>[i<2?'RED':'BLUE',name(i),p.input,p.handicap]),[],['팀','합산G핸디','실제차이절댓값','적용차이','팀사전정산P'],['RED',r.redTotal,Math.abs(r.difference),r.applied,r.redPoints],['BLUE',r.blueTotal,Math.abs(r.difference),r.applied,r.bluePoints],['기준','개인별 0방향 절삭 / 팀 합산 차이 최대 9타 / 100P / 팀원 배분 제외']];
+    const url=URL.createObjectURL(new Blob(['\ufeff'+rows.map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
+    const link=document.createElement('a');link.href=url;link.download='G핸디_팀전_사전정산.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  });
+  document.querySelectorAll('[data-hc-mode]').forEach(button=>button.addEventListener('click',()=>{
+    const team=button.dataset.hcMode==='team';
+    el('hc-individual-panel').hidden=team;
+    el('hc-team-panel').hidden=!team;
+    document.querySelectorAll('[data-hc-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+  }));
+  renderInputs();
+  loadTeamExample('normal');
+})();
+
 </script>
 </body>
 </html>

@@ -334,7 +334,7 @@ main{max-width:1440px}
 </head>
 <body>
 <main>
-  <header class="masthead"><h1>중국 배틀존 시뮬레이션 도구</h1><p>배틀 유형에 맞는 도구를 선택해 계산하고 검증하세요</p><div class="release-info"><div class="release-meta"><span class="version-label">v1.1.0</span><span>최근 변경 <time datetime="2026-12-08T02:12:57Z">2026.12.08 11:12:57 KST</time></span></div></div></header>
+  <header class="masthead"><h1>중국 배틀존 시뮬레이션 도구</h1><p>배틀 유형에 맞는 도구를 선택해 계산하고 검증하세요</p><div class="release-info"><div class="release-meta"><span class="version-label">v1.2.0</span><span>최근 변경 <time datetime="2026-12-17T19:29:22+09:00">2026.12.17 19:29:22 KST</time></span></div></div></header>
   <div class="workspace"><aside class="tool-nav" aria-label="배틀 유형별 도구">
   <div class="nav-group"><h2>동반자 배틀</h2><button type="button" data-tool="handicap" aria-pressed="true"><span>G핸디 사전 정산</span><small>플레이 전 핸디캡 포인트 계산</small></button></div>
   <div class="nav-group"><h2>AI 배틀</h2><button type="button" data-tool="mmr" aria-pressed="false"><span>MMR 로그 검증</span><small>매칭 점수와 경기 결과 대조</small></button></div>
@@ -345,9 +345,9 @@ main{max-width:1440px}
     <div class="stage-head"><h3>설정·입력</h3><button id="hc-reset" class="quiet-button" type="button">초기화</button></div>
     <div class="field-label">대전 유형</div>
     <div class="toolbar mode-switch" aria-label="사전 정산 대전 유형"><button type="button" data-hc-mode="individual" aria-pressed="true">개인전</button><button type="button" data-hc-mode="team" aria-pressed="false">팀전</button></div>
-    <p class="input-guidance">G핸디 소수점은 0 방향으로 절삭해요. 1타당 100P, 차이 총합은 최대 9타까지 적용해요.</p>
+    <p class="input-guidance">G핸디 소수점은 0 방향으로 절삭해요. 1타당 100P로 정산해요.</p>
     <div id="hc-individual-input">
-      <div class="toolbar hc-controls"><div class="control-field"><label for="hc-count">참가 인원</label><select id="hc-count"><option value="2">2명</option><option value="3" selected>3명</option><option value="4">4명</option></select></div><div class="control-field"><label for="hc-example">예시 불러오기</label><select id="hc-example"><option value="mixed">음수·소수 핸디</option><option value="equal">전원 동일 핸디</option><option value="boundary">총합 9타 경계</option><option value="four">4인 비교</option></select></div></div>
+      <div class="toolbar hc-controls"><div class="control-field"><label for="hc-count">참가 인원</label><select id="hc-count"><option value="2">2명</option><option value="3" selected>3명</option><option value="4">4명</option></select></div><div class="control-field"><label for="hc-example">예시 불러오기</label><select id="hc-example"><option value="mixed">음수·소수 핸디</option><option value="equal">전원 동일 핸디</option><option value="boundary">상대별 9타 경계</option><option value="four">4인 비교</option><option value="capped">4인 · 2,700P 수령</option></select></div></div>
       <div id="hc-players" class="player-cards" aria-label="플레이어별 G핸디 입력"></div>
       <p id="hc-status" role="status" aria-live="polite"></p>
     </div>
@@ -365,8 +365,8 @@ main{max-width:1440px}
     </section>
     <details class="flow-stage evidence-stage"><summary>상세 근거 <span>계산 풀이·상대별 차이·적용 기준</span></summary>
       <h3>플레이어별 계산 풀이</h3><div id="hc-details" class="hc-details"></div>
-      <h3>상대별 핸디 차이</h3><p class="supporting">행의 플레이어에서 열의 상대 핸디를 뺀 값이에요. 상대별 차이에는 상한을 적용하지 않아요.</p><div id="hc-matrix" class="scroll"></div>
-      <h3>적용 기준</h3><p class="supporting">각 G핸디를 0 방향으로 절삭한 뒤, 본인 − 상대 차이를 모두 더해요. 플레이어별 총합에 ±9타 상한을 적용하고 100P를 곱해요. 양수는 수령, 음수는 지급이에요. 총합에 개별 상한을 적용하므로 전체 합계는 0이 아닐 수 있어요. 차이를 재분배하지 않아요.</p>
+      <h3>상대별 정산 포인트</h3><p class="supporting">행의 플레이어가 열의 상대와 주고받는 포인트예요. 상대별 포인트를 더하면 행의 정산 합계가 돼요.</p><div id="hc-matrix" class="scroll"></div>
+      <h3>적용 기준</h3><p class="supporting">각 G핸디를 0 방향으로 절삭한 뒤, 본인 − 상대 차이를 상대마다 ±9타로 제한하고 100P를 곱해요. 상대별 정산 포인트를 합산하며 플레이어 합계에는 별도 상한이 없어요. 양수는 수령, 음수는 지급이에요.</p>
     </details>
   </div>
   <div id="hc-team-panel" hidden>
@@ -1079,9 +1079,10 @@ function calculateHandicap(values) {
   });
   return handicaps.map((handicap, i) => {
     const differences = handicaps.map((other, j) => i === j ? null : handicap - other);
+    const appliedDifferences = differences.map(difference => difference === null ? null : Math.max(-9, Math.min(9, difference)));
     const total = differences.reduce((sum, difference) => sum + (difference ?? 0), 0);
-    const applied = Math.max(-9, Math.min(9, total));
-    return { input: values[i], handicap, differences, total, applied, points: applied * 100 };
+    const applied = appliedDifferences.reduce((sum, difference) => sum + (difference ?? 0), 0);
+    return { input: values[i], handicap, differences, appliedDifferences, total, applied, points: applied * 100 };
   });
 }
 function calculateTeamHandicap(red, blue) {
@@ -1099,7 +1100,7 @@ function calculateTeamHandicap(red, blue) {
   const el = id => document.getElementById(id);
   const fmt = value => value.toLocaleString('ko-KR');
   const sign = value => (value > 0 ? '+' : '') + fmt(value);
-  const examples = { mixed: [-4.7, 49, -9.5], equal: [18, 18, 18], boundary: [0, 3, 6], four: [-2.8, 0.9, 4.7, 9.1] };
+  const examples = { mixed: [-4.7, 49, -9.5], equal: [18, 18, 18], boundary: [0, 8, 9, 10], four: [-2.8, 0.9, 4.7, 9.1], capped: [0, 0, 0, 52] };
   let inputs = [...examples.mixed, 18];
   let latest = null;
   const name = i => '플레이어 ' + String.fromCharCode(65 + i);
@@ -1122,9 +1123,17 @@ function calculateTeamHandicap(red, blue) {
       el('hc-received').textContent = '+' + fmt(received) + 'P';
       el('hc-paid').textContent = (paid ? '−' : '') + fmt(paid) + 'P';
       el('hc-net').textContent = sign(received - paid) + 'P';
-      el('hc-balance').textContent = received === paid ? '전체 수령과 지급이 일치합니다.' : '플레이어별 총합에 상한을 적용하여 전체 수령과 지급에 차이가 있습니다. 입력한 공식의 결과를 그대로 표시합니다.';
-      el('hc-details').innerHTML = latest.map((p, i) => `<div><strong>${name(i)}</strong><p>G핸디 ${p.input} → 절삭 ${p.handicap}타</p><p>${p.differences.flatMap((difference, j) => difference === null ? [] : [`(${p.handicap} − ${latest[j].handicap < 0 ? '(' + latest[j].handicap + ')' : latest[j].handicap})`]).join(' + ')} = ${sign(p.total)}타</p><p>${Math.abs(p.total) > 9 ? '총합 상한 적용: ' : '적용 타수: '}${sign(p.applied)}타 × 100P = <strong>${sign(p.points)}P</strong></p></div>`).join('');
-      el('hc-matrix').innerHTML = `<table><thead><tr><th scope="col">본인 / 상대</th>${latest.map((_, i) => `<th scope="col">${name(i)}</th>`).join('')}<th scope="col">차이 총합</th></tr></thead><tbody>${latest.map((p, i) => `<tr><th scope="row">${name(i)}</th>${p.differences.map(d => `<td>${d === null ? '—' : sign(d)}</td>`).join('')}<td>${sign(p.total)}</td></tr>`).join('')}</tbody></table>`;
+      el('hc-balance').textContent = '전체 수령과 지급이 일치합니다.';
+      el('hc-details').innerHTML = latest.map((p, i) => {
+        const pairDetails = p.differences.flatMap((difference, j) => {
+          if (difference === null) return [];
+          const applied = p.appliedDifferences[j];
+          const capped = difference === applied ? '' : ` → ${sign(applied)}타 (상한 적용)`;
+          return [`<p>${name(j)} 상대: ${sign(difference)}타${capped}</p>`];
+        }).join('');
+        return `<div><strong>${name(i)}</strong><p>G핸디 ${p.input} → 절삭 ${p.handicap}타</p>${pairDetails}<p>적용 합계 ${sign(p.applied)}타 × 100P = <strong>${sign(p.points)}P</strong></p></div>`;
+      }).join('');
+      el('hc-matrix').innerHTML = `<table><thead><tr><th scope="col">본인 / 상대</th>${latest.map((_, i) => `<th scope="col">${name(i)}</th>`).join('')}<th scope="col">정산 합계</th></tr></thead><tbody>${latest.map((p, i) => `<tr><th scope="row">${name(i)}</th>${p.appliedDifferences.map(d => `<td>${d === null ? '—' : sign(d * 100) + 'P'}</td>`).join('')}<td>${sign(p.points)}P</td></tr>`).join('')}</tbody></table>`;
       el('hc-status').textContent = '입력값을 바꾸면 아래 정산 결과에 바로 반영돼요';
       el('hc-status').className = 'supporting';
       el('hc-output').hidden = false;
@@ -1145,7 +1154,12 @@ function calculateTeamHandicap(red, blue) {
   el('hc-reset').addEventListener('click', () => { el('hc-example').value = 'mixed'; loadExample('mixed'); el('hc-team-example').value = 'normal'; loadTeamExample('normal'); });
   el('hc-csv').addEventListener('click', () => {
     if (!latest) return;
-    const rows = [['플레이어','입력G핸디','절삭G핸디','차이총합','상한적용타수','사전정산P'], ...latest.map((p, i) => [name(i), p.input, p.handicap, p.total, p.applied, p.points]), ['전체 합계','','','','',latest.reduce((sum, p) => sum + p.points, 0)], ['기준','소수점 0방향 절삭 / 플레이어별 차이 총합 ±9타 상한 / 100P']];
+    const rows = [
+      ['플레이어', '입력G핸디', '절삭G핸디', '상한 적용 전 차이 합계', '적용 타수 합계', ...latest.map((_, i) => `${name(i)} 상대 정산P`), '사전정산P'],
+      ...latest.map((p, i) => [name(i), p.input, p.handicap, p.total, p.applied, ...p.appliedDifferences.map(d => d === null ? '' : d * 100), p.points]),
+      ['전체 합계', ...Array(4 + latest.length).fill(''), latest.reduce((sum, p) => sum + p.points, 0)],
+      ['기준', '소수점 0 방향 절삭 / 상대별 ±9타 상한 / 1타당 100P / 플레이어 합계 상한 없음'],
+    ];
     const csv = '\ufeff' + rows.map(row => row.map(v => '"' + String(v).replaceAll('"','""') + '"').join(',')).join('\r\n');
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
     const link = document.createElement('a'); link.href = url; link.download = 'G핸디_사전정산.csv'; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
